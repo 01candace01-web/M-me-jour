@@ -153,18 +153,18 @@ function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 function renderHoro(){
  if(!hSign) return;
  const y=hDate.getFullYear(),m=hDate.getMonth()+1,d=hDate.getDate();
- const rnd=seedOf(hSign+"|"+y+"-"+m+"-"+d),pick=a=>a[Math.floor(rnd()*a.length)];
+ const rnd=seedOf(hSign+"|"+y+"-"+m+"-"+d),pick=a=>{a=(a&&a.length)?a:["Respire un bon coup : ça passe."];return a[Math.floor(rnd()*a.length)]};
  const [f,p]=TRAITS[hSign],jd=Date.UTC(y,m-1,d,12)/864e5+2440587.5,ms=moonSign(jd);
  $("hDate").textContent=hSign+" : "+hDate.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
  const tips=[
-  ["Conseil du jour",pick(T_GEN).replace("{f}",f).replace("{p}",p)],
-  ["Amour et relations",pick(T_LOVE)],
-  ["Travail et argent",pick(T_WORK)],
-  ["Énergie et santé",pick(T_NRG)],
-  ["Mantra du jour",pick(T_MANTRA)],
+  ["Conseil du jour",pick(SITE_PHRASES.gen).replace("{f}",f).replace("{p}",p)],
+  ["Amour et relations",pick(SITE_PHRASES.love)],
+  ["Travail et argent",pick(SITE_PHRASES.work)],
+  ["Énergie et santé",pick(SITE_PHRASES.nrg)],
+  ["Mantra du jour",pick(SITE_PHRASES.mantra)],
   ["Ciel du jour","La Lune traverse le "+ms+" : l'ambiance est plutôt "+TRAITS[ms][2]+"."]
  ];
- if(hAsc){const r2=seedOf(hAsc+"|asc|"+y+"-"+m+"-"+d),q=a=>a[Math.floor(r2()*a.length)],[af,ap]=TRAITS[hAsc];tips.splice(1,0,["Pour ton ascendant",q(T_ASC).replace("{a}",hAsc).replace("{f}",af).replace("{p}",ap)])}
+ if(hAsc){const r2=seedOf(hAsc+"|asc|"+y+"-"+m+"-"+d),q=a=>{a=(a&&a.length)?a:["Ta première impression est plus forte que tu ne le crois."];return a[Math.floor(r2()*a.length)]},[af,ap]=TRAITS[hAsc];tips.splice(1,0,["Pour ton ascendant",q(SITE_PHRASES.asc).replace("{a}",hAsc).replace("{f}",af).replace("{p}",ap)])}
  const box=$("hTips");box.replaceChildren();
  tips.forEach(([t,v])=>{const w=document.createElement("div");w.className="tip";const b=document.createElement("b");b.textContent=t+" : ";w.append(b,document.createTextNode(v));box.append(w)});
  const facts=[["Amour",stars(1+Math.floor(rnd()*5))],["Travail",stars(1+Math.floor(rnd()*5))],["Énergie",stars(1+Math.floor(rnd()*5))],["Chiffre porte-bonheur",String(1+Math.floor(rnd()*99))],["Couleur du jour",pick(COLORS)]];
