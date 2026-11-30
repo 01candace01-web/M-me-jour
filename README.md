@@ -17,7 +17,7 @@ Reconstruction du site « Même Jour » (calculs astro/nombre, chat par date, in
 | `style.css` | Tout l'affichage du site |
 | `api.php` | Seule porte vers MySQL : contenu du site, chat, inscription, stats, admin |
 | `admin.html` + `admin.js` + `admin.css` | Back-office (connexion par session PHP) |
-| `config.php` | **À remplir** : accès MySQL, e-mail + mot de passe admin, phrases secrètes, WhatsApp, URL du site, expéditeur e-mail |
+| `config.php` | **À remplir** : accès MySQL, e-mail + mot de passe admin, phrases secrètes, WhatsApp, URL du site, expéditeur e-mail, clé IA Mistral |
 | `db.php` | Connexion PDO, hachage d'IP, limitation d'envois |
 | `data-defaults.js` / `defaults.php` | Valeurs par défaut (896 personnages, phrases, textes) si la base est vide |
 | `schema.sql` | Schéma MySQL (8 tables + phrases par défaut) |
@@ -35,6 +35,7 @@ Reconstruction du site « Même Jour » (calculs astro/nombre, chat par date, in
 | `carte3d.html` + `assets/carte3d.js` | Outil « Ta carte du ciel en 3D » : anneau écliptique que l'on fait tourner (glisser/zoomer), 12 signes, planètes, aspects colorés et ascendant — projection maison en canvas |
 | `assets/viz.css` | Styles partagés des pages interactives (coach, vidéo, 3D, rapport premium) |
 | `premium.html` + `assets/premium.js` | Offres payantes : rapport de naissance complet, paiement Mobile Money (FedaPay), déblocage automatique après paiement, impression PDF |
+| Coach IA (Mistral) | Le coach répond avec une vraie IA quand `MISTRAL_API_KEY` est renseignée dans `config.php` (repli automatique sur le moteur local) |
 | `feda.php` + `webhook.php` | Branchement FedaPay : création de paiements (cURL) et confirmation automatique par webhook |
 | `cron-quotidien.php` + `rappels.php` | Envoi du rappel quotidien par e-mail (à appeler 1×/jour par cron ou Planificateur de tâches) |
 | `blog.html` + `blog/*.html` | 12 articles d'astrologie (contenu original) + index des articles |
@@ -103,6 +104,17 @@ La page `premium.html` vend le **rapport de naissance complet** (2 000 F, 30 jou
 6. `FEDA_SECRET` vide = le site affiche proprement un contact WhatsApp à la place du paiement en ligne.
 
 Si la table `commandes` n'existe pas (base installée avant l'ajout), réexécute `install.php` ou importe `schema.sql` : le script ne touche pas aux autres tables (`CREATE TABLE IF NOT EXISTS`).
+
+## Coach IA avec Mistral (optionnel, gratuit)
+
+Le coach de thème (`coach.html`) peut répondre avec une **vraie intelligence artificielle** :
+
+1. crée un compte gratuit sur [console.mistral.ai](https://console.mistral.ai) ;
+2. dans « API keys », crée une clé et copie-la dans `config.php` (`MISTRAL_API_KEY`) ;
+3. le coach envoie alors chaque question à l'IA avec la fiche du thème natal, et la réponse arrive en français ;
+4. sans clé, ou si l'IA est indisponible, le moteur local reprend automatiquement la main — le site fonctionne toujours.
+
+L'anti-abus est géré par empreinte d'IP (15 questions par heure et par visiteur, table `coach_ia`). Nouvelle table : après mise à jour, supprime `install.lock` et relance `install.php` une fois.
 
 ## Fonctionnalités
 

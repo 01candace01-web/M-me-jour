@@ -48,3 +48,6 @@
   #rapport .disclaimer{color:#555}
   .adwrap,.foot,.rel,nav.crumb{display:none}
 }
+
+/* badge « IA » dans les réponses du coach */
+.bul .badge{display:inline-block;font-size:.72em;font-weight:700;letter-spacing:.5px;padding:1px 7px;border-radius:999px;background:#1c1a38;color:#fff;vertical-align:1px}

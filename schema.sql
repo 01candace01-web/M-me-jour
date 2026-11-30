@@ -108,6 +108,14 @@ CREATE TABLE IF NOT EXISTS reports (
 -- Si une base a été installée AVANT l'ajout du journal d'humeur chiffré par IP, exécute une fois :
 -- ALTER TABLE journal ADD COLUMN ip_hash CHAR(32) NULL, ADD KEY idx_journal_ip (ip_hash, created_at);
 
+-- Coach IA : anti-abus (empreintes d'IP, effacées automatiquement après 24 h).
+CREATE TABLE IF NOT EXISTS coach_ia (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip_hash CHAR(32) NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_coachia_ip (ip_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Phrases par défaut (le site utilise aussi ses valeurs internes si ces tables sont vides).
 INSERT INTO phrases (category, text) VALUES
 ('gen','Une petite victoire t’attend si tu t’appuies sur {f}. Méfie-toi de {p}.'),

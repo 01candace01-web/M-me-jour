@@ -1,6 +1,7 @@
-/* Ton coach — moteur de règles local (aucun envoi serveur, aucune IA externe).
-   Spécialité : repérer des mots-clés dans la question, croiser avec le thème natal
-   et le ciel du moment, et répondre du concret + un rappel d'honnêteté. */
+/* Ton coach — IA Mistral quand une clé est configurée dans config.php,
+   sinon moteur de règles local (repli automatique).
+   Spécialité : croiser la question, le thème natal et le ciel du moment,
+   et répondre du concret + un rappel d'honnêteté. */
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
@@ -9,6 +10,18 @@ var MODA=["cardinal","fixe","mutable"];
 var MODE_TXT=["lance les choses","tient ce qu'il prend","sème large"];
 
 var natal=null; /* {soleil,lune,asc,venus,mars} indices de signes */
+
+/* ===== IA (Mistral) quand une clé est configurée côté serveur ===== */
+var IA=false,IA_OCCUPE=false;
+fetch("api.php?action=bootstrap").then(function(r){return r.json()}).then(function(j){
+  if(j&&j.ia){
+    IA=true;
+    var note=document.getElementById("iaNote");
+    if(note)note.innerHTML="<b>Intelligence artificielle</b> : tes questions partent (via le serveur du site) vers l'IA Mistral, accompagnées de la fiche de ton thème, et elle te répond en français. Si l'IA est indisponible, le moteur local prend automatiquement la main.";
+    var cn=document.getElementById("confNote");
+    if(cn)cn.innerHTML="Pour que les réponses te ressemblent, donne ta naissance (la <b>date suffit</b> ; l'heure améliore l'ascendant). IA active : ta question et ta fiche de thème sont envoyées au serveur puis à Mistral, qui rédige la réponse — rien n'y est conservé (voir la <a href='confidentialite.html'>confidentialité</a>). Sans IA, tout reste dans ta page.";
+  }
+}).catch(function(){});
 
 function sansAccent(x){return x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function echappe(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -64,13 +77,51 @@ function bulle(html,moi){
   d.innerHTML=html;
   $("chat").appendChild(d);
   d.scrollIntoView({behavior:"smooth",block:"end"});
+  return d;
 }
 function bot(html){
   bulle(html,false);
 }
+function contexte(){
+  var c={
+    date:$("bd").value||"",
+    heure:$("bh").value||"",
+    ville:"",
+    soleil:natal?SIG(natal.soleil):"",
+    lune:natal?SIG(natal.lune):"",
+    asc:natal&&natal.asc!==null?SIG(natal.asc):"",
+    venus:natal?SIG(natal.venus):"",
+    mars:natal?SIG(natal.mars):""
+  };
+  try{
+    var j=ciel();
+    c.lune_jour=SIG(j.lune);
+    c.phase=phaseTxt(j.phase);
+    c.mercure_rx=j.mercureRx?"1":"0";
+  }catch(e){c.lune_jour="";c.phase="";c.mercure_rx="0"}
+  return c;
+}
 function aidant(q){
   bulle(echappe(q),true);
-  setTimeout(function(){bulle(repondre(q.toLowerCase()))},650);
+  if(!IA){setTimeout(function(){bulle(repondre(q.toLowerCase()))},650);return}
+  if(IA_OCCUPE){bulle("Une seconde : je termine la réponse précédente.",false);return}
+  IA_OCCUPE=true;
+  var attente=bulle("L'IA réfléchit…",false);
+  var controle=window.AbortController?new AbortController():null;
+  var stop=setTimeout(function(){if(controle)controle.abort()},30000);
+  fetch("api.php?action=coach_ia",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:q.slice(0,600),contexte:contexte()}),
+    signal:controle?controle.signal:undefined
+  }).then(function(r){return r.json().catch(function(){return{}})}).then(function(j){
+    clearTimeout(stop);attente.remove();IA_OCCUPE=false;
+    if(j&&j.ok&&j.reponse)bulle(echappe(j.reponse)+" <span class='badge'>IA</span>",false);
+    else bulle(repondre(q.toLowerCase()),false);
+  }).catch(function(){
+    clearTimeout(stop);attente.remove();IA_OCCUPE=false;
+    bulle(repondre(q.toLowerCase()),false);
+  });
 }
 $("qform").addEventListener("submit",function(ev){
   ev.preventDefault();

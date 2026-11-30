@@ -43,3 +43,11 @@ define('FEDA_WEBHOOK_SECRET', 'CHANGE_ME_phrase_secrete_du_webhook_fedapay');
 // Prix des offres, en FCFA (XOF).
 define('PRIX_RAPPORT', 2000);
 define('PRIX_ANNEE', 5000);
+
+// ===== Coach IA (Mistral AI — https://console.mistral.ai) =====
+// 1. crée un compte gratuit sur https://console.mistral.ai ;
+// 2. menu « API keys » → « Create new key » → copie la clé ci-dessous ;
+// 3. clé vide = le coach utilise son moteur local (sans IA, rien ne sort du navigateur).
+define('MISTRAL_API_KEY', '');
+// Modèle : mistral-small-latest est le bon choix pour l'offre gratuite.
+define('MISTRAL_MODEL', 'mistral-small-latest');

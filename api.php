@@ -114,7 +114,7 @@ if ($pdo === null && !in_array($action, ['bootstrap', 'login', 'me', 'logout'], 
 switch ($action) {
 
 case 'bootstrap': {
-    $out = ['ok' => true, 'chat_on' => false, 'characters' => [], 'phrases' => [], 'texts' => [], 'whatsapp' => CONTACT_WHATSAPP];
+    $out = ['ok' => true, 'chat_on' => false, 'ia' => defined('MISTRAL_API_KEY') && MISTRAL_API_KEY !== '', 'characters' => [], 'phrases' => [], 'texts' => [], 'whatsapp' => CONTACT_WHATSAPP];
     site_content($out);
     json_out($out);
 }
@@ -243,6 +243,73 @@ case 'rappel_out': {
 }
 
 /* ===== Offres payantes (paiement Mobile Money via FedaPay) ===== */
+
+case 'coach_ia': {
+    /* Le coach : si une clé Mistral est configurée, l'IA rédige la réponse à
+       partir de la fiche de thème fournie par le navigateur (jamais la clé
+       dans le navigateur). Sinon le client garde son moteur local. */
+    if (!defined('MISTRAL_API_KEY') || MISTRAL_API_KEY === '') {
+        json_out(['ok' => false, 'error' => 'IA non configurée.']);
+    }
+    if (!rate_ok('coach_ia', 15, 3600)) {
+        json_out(['ok' => false, 'error' => 'Limite atteinte : 15 questions par heure. Reviens un peu plus tard.'], 429);
+    }
+    $question = trim((string)($in['question'] ?? ''));
+    if ($question === '' || ($lq = function_exists('mb_strlen') ? mb_strlen($question) : strlen($question)) > 600) {
+        json_out(['ok' => false, 'error' => 'Question vide ou trop longue (600 caractères maximum).'], 400);
+    }
+    $c = is_array($in['contexte'] ?? null) ? $in['contexte'] : [];
+    $champ = function (string $k, int $max = 60) use ($c): string {
+        $v = trim((string)($c[$k] ?? ''));
+        $v = preg_replace('/[\r\n\t]+/', ' ', $v);
+        return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max);
+    };
+    $fiche = 'Fiche du visiteur — '
+        . 'né(e) le ' . $champ('date', 10)
+        . ($champ('heure') !== '' ? ' à ' . $champ('heure', 5) : '')
+        . ($champ('ville') !== '' ? ', à ' . $champ('ville') : '') . ".\n"
+        . 'Thème natal calculé côté navigateur : Soleil en ' . $champ('soleil', 30)
+        . ', Lune en ' . $champ('lune', 30)
+        . ($champ('asc') !== '' ? ', ascendant ' . $champ('asc', 30) : ', ascendant inconnu (heure absente)')
+        . ', Vénus en ' . $champ('venus', 30) . ', Mars en ' . $champ('mars', 30) . ".\n"
+        . 'Ciel du moment : Lune en ' . $champ('lune_jour', 30)
+        . ', phase ' . $champ('phase', 30)
+        . ($champ('mercure_rx') === '1' ? ', Mercure rétrograde.' : ', Mercure direct.');
+    $systeme = "Tu es le Coach de « Même Jour », un site d'astrologie en français destiné à un public d'Afrique de l'Ouest.\n"
+        . "Règles impératives :\n"
+        . "- réponds en français simple et chaleureux, en tutoyant, en 3 à 6 phrases ;\n"
+        . "- appuie-toi uniquement sur la fiche fournie et cite les positions (ex. « ton Mars en Lion ») ;\n"
+        . "- termine par un conseil concret applicable dès aujourd'hui ;\n"
+        . "- ne prédis aucun événement certain, ne promets rien : l'astrologie est une grille de réflexion, pas une science exacte ;\n"
+        . "- santé, argent, droit ou urgence : recommande de consulter un professionnel compétent, sans diagnostic ;\n"
+        . "- question sans rapport avec le thème : réponds brièvement et ramène vers ce que le thème peut éclairer.\n";
+    $corps = json_encode([
+        'model' => defined('MISTRAL_MODEL') ? MISTRAL_MODEL : 'mistral-small-latest',
+        'messages' => [
+            ['role' => 'system', 'content' => $systeme],
+            ['role' => 'user', 'content' => $fiche . "\nQuestion : " . $question],
+        ],
+        'max_tokens' => 400,
+        'temperature' => 0.7,
+    ], JSON_UNESCAPED_UNICODE);
+    $ch = curl_init('https://api.mistral.ai/v1/chat/completions');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . MISTRAL_API_KEY],
+        CURLOPT_POSTFIELDS => $corps,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30,
+    ]);
+    $rep = curl_exec($ch);
+    curl_close($ch);
+    $j = $rep ? json_decode((string)$rep, true) : null;
+    $texte = is_array($j) ? trim((string)($j['choices'][0]['message']['content'] ?? '')) : '';
+    if ($texte === '') {
+        json_out(['ok' => false, 'error' => 'IA momentanément indisponible : le coach local répond à sa place.'], 502);
+    }
+    json_out(['ok' => true, 'ia' => true, 'reponse' => $texte]);
+}
 
 case 'offres': {
     $o = [];
