@@ -20,6 +20,10 @@ fetch("api.php?action=bootstrap").then(function(r){return r.json()}).then(functi
     if(note)note.innerHTML="<b>Intelligence artificielle</b> : tes questions partent (via le serveur du site) vers l'IA Mistral, accompagnées de la fiche de ton thème, et elle te répond en français. Si l'IA est indisponible, le moteur local prend automatiquement la main.";
     var cn=document.getElementById("confNote");
     if(cn)cn.innerHTML="Pour que les réponses te ressemblent, donne ta naissance (la <b>date suffit</b> ; l'heure améliore l'ascendant). IA active : ta question et ta fiche de thème sont envoyées au serveur puis à Mistral, qui rédige la réponse — rien n'y est conservé (voir la <a href='confidentialite.html'>confidentialité</a>). Sans IA, tout reste dans ta page.";
+  }else if(j){
+    /* IA pas encore activée : on reste honnête et on l'affiche clairement */
+    var note2=document.getElementById("iaNote");
+    if(note2)note2.innerHTML+=" <i>(IA non activée sur ce site)</i>";
   }
 }).catch(function(){});
 
