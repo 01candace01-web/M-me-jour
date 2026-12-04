@@ -3,7 +3,7 @@
  * Même Jour — webhook de confirmation de paiement FedaPay.
  *
  * À configurer dans le tableau de bord FedaPay (Webhooks) :
- *   https://TON-SITE.fr/webhook.php?secret=TA_PHRASE_SECRETE
+ *   https://memejour.site.je/webhook.php?secret=TA_PHRASE_SECRETE
  * où TA_PHRASE_SECRETE est la constante FEDA_WEBHOOK_SECRET de config.php.
  *
  * Réception d'un événement → on RELIT la transaction chez FedaPay (source de

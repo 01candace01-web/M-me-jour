@@ -11,7 +11,7 @@ define('DB_NAME', 'meme_jour');
 define('DB_USER', 'utilisateur');
 define('DB_PASS', 'motdepasse');
 
-// Identifiants de l'administration (https://ton-site.fr/admin.html).
+// Identifiants de l'administration (https://memejour.site.je/admin.html).
 // Change-les IMPÉRATIVEMENT après installation.
 define('ADMIN_EMAIL', 'admin@exemple.com');
 define('ADMIN_PASSWORD', 'ChangeMe2024!');
@@ -23,10 +23,10 @@ define('IP_HASH_SECRET', 'CHANGE_ME_une_longue_phrase_secrete_de_ton_choix');
 define('CONTACT_WHATSAPP', '');
 
 // Adresse publique du site (sans / final) — utilisée dans les e-mails du rappel quotidien.
-define('SITE_URL', 'https://TON-SITE.fr');
+define('SITE_URL', 'https://memejour.site.je');
 
 // Expéditeur des e-mails (doit exister sur ton hébergeur pour éviter les spams).
-define('MAIL_FROM', 'no-reply@TON-SITE.fr');
+define('MAIL_FROM', 'no-reply@memejour.site.je');
 
 // Phrase secrète pour déclencher le rappel quotidien (cron-quotidien.php). Change-la IMPÉRATIVEMENT.
 define('CRON_SECRET', 'CHANGE_ME_une_autre_longue_phrase_secrete');

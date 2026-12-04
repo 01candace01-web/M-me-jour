@@ -65,7 +65,7 @@ Reconstruction du site « Même Jour » (calculs astro/nombre, chat par date, in
 ## Après installation (important)
 
 - Dans `config.php` : change `ADMIN_EMAIL`, `ADMIN_PASSWORD` et `IP_HASH_SECRET` (longue phrase secrète).
-- Remplace `https://TON-SITE.fr` par ton domaine dans `index.html`, `blog.html`, les fichiers de `blog/`, `sitemap.xml`, `robots.txt` et `confidentialite.html` (balises canonical / Open Graph).
+- Remplace `https://memejour.site.je` par ton domaine dans `index.html`, `blog.html`, les fichiers de `blog/`, `sitemap.xml`, `robots.txt` et `confidentialite.html` (balises canonical / Open Graph).
 - Admin : onglet **Personnages** → « Importer la liste par défaut » pour remplir la base depuis l'interface.
 
 ## Google AdSense : pour être accepté et afficher les annonces
@@ -73,7 +73,7 @@ Reconstruction du site « Même Jour » (calculs astro/nombre, chat par date, in
 Le site est déjà préparé : articles originaux, liens internes entre les pages, politique de confidentialité complète, emplacements publicitaires intégrés. Il te reste à faire ces étapes :
 
 1. **Mets le site en ligne sur un vrai domaine** (hebergeur avec PHP/MySQL : o2switch, Hostinger, OVH…). Google n'accepte **jamais** un site hébergé en `localhost`. Vérifie que toutes les pages s'ouvrent sans erreur et qu'aucun lien n'est cassé.
-2. **Remplace `https://TON-SITE.fr`** par ton domaine partout (voir ci-dessus), puis complète les `[À COMPLÉTER]` de `confidentialite.html` (nom, contact, date, hébergeur) : la page confidentialité doit être joignable depuis toutes les pages.
+2. **Remplace `https://memejour.site.je`** par ton domaine partout (voir ci-dessus), puis complète les `[À COMPLÉTER]` de `confidentialite.html` (nom, contact, date, hébergeur) : la page confidentialité doit être joignable depuis toutes les pages.
 3. **Inscris-toi sur [adsense.google.com](https://adsense.google.com)**, ajoute ton site, et colle le code de vérification dans la balise `<head>` de `index.html` (Google te donne un `<script>` à insérer ; tu peux aussi l'ajouter via `assets/ads.js`).
 4. **Une fois validé**, récupère ton identifiant éditeur (`ca-pub-…`) :
    - ouvre `assets/ads.js` et colle-le dans `const ADSENSE_CLIENT = "ca-pub-…";` : les emplacements du site s'activent automatiquement (accueil, liste d'articles, milieu et bas de chaque article) ;
@@ -88,7 +88,7 @@ Le site est déjà préparé : articles originaux, liens internes entre les page
 3. l'envoi quotidien appelle une fois par jour `cron-quotidien.php` :
    - **hébergement Linux** : ajoute une tâche cron, par exemple à 7 h 00 : `0 7 * * * php /chemin/vers/cron-quotidien.php`
    - **XAMPP (Windows)** : Planificateur de tâches de Windows → nouvelle tâche quotidienne à 7 h 00 → programme : `C:\xampp\php\php.exe` → arguments : `C:\xampp\htdocs\memejour\cron-quotidien.php`
-   - **hébergement mutualisé sans accès SSH** : planifie une visite quotidienne (il existe des services gratuits de « cron en ligne ») de `https://ton-site.fr/cron-quotidien.php?key=TA_PHRASE_SECRETE` (constante `CRON_SECRET` de `config.php`)
+   - **hébergement mutualisé sans accès SSH** : planifie une visite quotidienne (il existe des services gratuits de « cron en ligne ») de `https://memejour.site.je/cron-quotidien.php?key=TA_PHRASE_SECRETE` (constante `CRON_SECRET` de `config.php`)
 4. sous XAMPP, la fonction `mail()` de PHP exige de configurer `sendmail_from` et le sendmail inclus (C:\xampp\sendmail\sendmail.ini) — sinon les e-mails ne partent pas ; sur un vrai hébergeur, `mail()` fonctionne d'ordinaire dès que le domaine est configuré.
 
 ## Paiement Mobile Money avec FedaPay (offres payantes)
@@ -98,7 +98,7 @@ La page `premium.html` vend le **rapport de naissance complet** (2 000 F, 30 jou
 
 1. crée un compte FedaPay, valide ton marchand, puis copie ta **clé secrète** dans `config.php` (constante `FEDA_SECRET`) ;
 2. mets `FEDA_ENV` à `'sandbox'` pour tester avec l'argent fictif, puis `'live'` pour encaisser réellement ;
-3. dans le tableau de bord FedaPay, déclare le **webhook** : `https://ton-site.fr/webhook.php?secret=FEDA_WEBHOOK_SECRET` (la même phrase secrète que dans `config.php`) — c'est lui qui **débloque l'accès tout seul** après paiement ;
+3. dans le tableau de bord FedaPay, déclare le **webhook** : `https://memejour.site.je/webhook.php?secret=FEDA_WEBHOOK_SECRET` (la même phrase secrète que dans `config.php`) — c'est lui qui **débloque l'accès tout seul** après paiement ;
 4. les prix se règlent dans `config.php` (constantes `PRIX_RAPPORT` et `PRIX_ANNEE`), le catalogue dans `feda.php` (fonction `offres()`) ;
 5. l'onglet **Paiements** de `admin.html` liste les commandes ; « Marquer payée » sert de repli si un client paie par un autre canal ;
 6. `FEDA_SECRET` vide = le site affiche proprement un contact WhatsApp à la place du paiement en ligne.

@@ -5,7 +5,7 @@
  * Deux façons de l'exécuter :
  *  1. En ligne de commande :        php cron-quotidien.php
  *     (hébergement Linux : cron ; Windows/XAMPP : Planificateur de tâches — voir README)
- *  2. Via le Web (hébergement mutualisé) : https://ton-site.fr/cron-quotidien.php?key=CRON_SECRET
+ *  2. Via le Web (hébergement mutualisé) : https://memejour.site.je/cron-quotidien.php?key=CRON_SECRET
  *     (CRON_SECRET est défini dans config.php — change-le impérativement)
  */
 

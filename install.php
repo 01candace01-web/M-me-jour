@@ -59,6 +59,5 @@ file_put_contents(__DIR__ . '/install.lock', date('c'));
 echo "Installation terminée : les tables sont créées.\n";
 echo "AVANT DE METTRE EN LIGNE :\n";
 echo " 1. Change ADMIN_EMAIL, ADMIN_PASSWORD et IP_HASH_SECRET dans config.php.\n";
-echo " 2. Remplace TON-SITE.fr par ton domaine dans index.html, blog.html, blog/, sitemap.xml et robots.txt.\n";
 echo " 3. Supprime install.php ET install.lock de ton hébergement (le .htaccess bloque leur téléchargement, mais supprime-les quand même).\n";
-echo "Ensuite : https://ton-site.fr/index.html (site), /blog.html (articles) et /admin.html (administration).\n";
+echo "Ensuite : https://memejour.site.je/index.html (site), /blog.html (articles) et /admin.html (administration).\n";
