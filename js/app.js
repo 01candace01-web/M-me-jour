@@ -35,7 +35,7 @@ const PAGES_MENU = [
 
 const HORAIRES = "Lundi - Samedi : 7h30 - 18h00";
 const TELEPHONE = "+229 01 43 51 51 38";
-const EMAIL_CONTACT = "biosinatico@mail.com";
+const EMAIL_CONTACT = "biosinatoko@gmail.com";
 
 function barreHautHTML() {
   return `<div class="barre-haut"><div class="contenu">
