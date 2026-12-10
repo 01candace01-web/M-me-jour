@@ -17,7 +17,7 @@ const LIEN_TIKTOK   = "https://www.tiktok.com/@ebenezetrans";  // ← à remplac
    → "Partager" → "Intégrer une carte" → copiez l'adresse du src="" de l'iframe
    et collez-la ci-dessous.
 ------------------------------------------------------------------- */
-const LIEN_MAPS = "https://maps.app.goo.gl/RhFs67oSYPkj9LSi7";
+const LIEN_MAPS = "https://maps.app.goo.gl/Skqvo8pKE1TRCcFp7";
 const CARTE_GOOGLE_MAPS = "https://www.google.com/maps?q=Cotonou,+B%C3%A9nin&output=embed"; // ← à remplacer par le lien d'intégration
 
 const PAGES_MENU = [
