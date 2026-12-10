@@ -82,22 +82,26 @@
     </div>
   </div>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
     let filtre = "Tous";
 
-    function init_boutique() {
+    async function init_boutique() {
       verifierRetourPaiement();
       afficherPlans();
-      afficherFiltres();
-      afficherProduits();
-      afficherEspaceVendeur();
+      await rafraichirBoutique();
+      await afficherEspaceVendeur();
+    }
+
+    /* Recharge les produits et les filtres */
+    async function rafraichirBoutique() {
+      await afficherFiltres();
+      await afficherProduits();
     }
 
     function afficherPlans() {
-      const db = chargerDB();
-      document.getElementById("grille-plans").innerHTML = db.planAbonnement.map(p => `
+      document.getElementById("grille-plans").innerHTML = PLANS_ABONNEMENT.map(p => `
         <div class="carte plan ${p.star ? "star" : ""}">
           ${p.star ? '<div class="ruban">★ Populaire</div>' : ""}
           <h3>${p.nom}</h3>
@@ -108,43 +112,35 @@
         </div>`).join("");
     }
 
-    function choisirPlan(plan) {
-      const u = utilisateurCourant();
-      if (!u) { alert("Connectez-vous ou créez d'abord un compte vendeur."); window.location.href = "connexion.html#inscription"; return; }
-      if (u.role !== "vendeur") { alert("Seuls les comptes vendeurs peuvent souscrire un abonnement."); return; }
-      souscrireAbonnement(u.id, plan);
-      alert("Abonnement « " + plan + " » souscrit avec succès ! 🎉");
-      afficherEspaceVendeur();
-    }
-
     /* ---------- Paiement FedaPay ---------- */
     let planChoisi = null;
 
     function prixPlan(plan) {
-      const db = chargerDB();
-      const p = db.planAbonnement.find(x => x.nom === plan);
+      const p = PLANS_ABONNEMENT.find(x => x.nom === plan);
       return p ? p.prix : 0;
     }
 
-    function ouvrirPaiement(plan) {
-      const u = utilisateurCourant();
+    async function ouvrirPaiement(plan) {
+      const u = await utilisateurCourant();
       if (!u) { alert("Connectez-vous ou créez d'abord un compte vendeur."); window.location.href = "connexion.html#inscription"; return; }
+      if (u.role !== "vendeur") { alert("Seuls les comptes vendeurs peuvent souscrire un abonnement."); return; }
       /* Plan gratuit : activation immédiate sans paiement */
       if (prixPlan(plan) === 0) {
-        souscrireAbonnement(u.id, plan);
+        try {
+          await souscrireAbonnement(plan);
+        } catch (e) { alert(e.message); return; }
         alert("🎁 Essai gratuit de 30 jours activé ! Publiez vos produits dès maintenant.");
-        afficherEspaceVendeur();
+        await afficherEspaceVendeur();
         document.getElementById("abonnements").scrollIntoView({ behavior: "smooth" });
         return;
       }
       planChoisi = plan;
       document.getElementById("paiement-plan").innerHTML =
         `Plan <b>${plan}</b> — <b>${fmtPrix(prixPlan(plan))}</b> / mois`;
-      document.getElementById("pay-nom").value = u ? u.nom : "";
-      document.getElementById("pay-email").value = u ? u.email : "";
+      document.getElementById("pay-nom").value = u.nom || "";
+      document.getElementById("pay-email").value = u.email || "";
       document.getElementById("pay-message").innerHTML = "";
-      const f = document.getElementById("fenetre-paiement");
-      f.style.display = "flex";
+      document.getElementById("fenetre-paiement").style.display = "flex";
     }
 
     function fermerPaiement() {
@@ -167,7 +163,8 @@
         });
         const donnees = await rep.json();
         if (donnees.succes && donnees.url_paiement) {
-          souscrireAbonnement(utilisateurCourant().id, planChoisi);
+          /* L'abonnement est activé dès maintenant côté serveur */
+          try { await souscrireAbonnement(planChoisi); } catch (e) {}
           msg.innerHTML = '<div class="alerte-ok">✅ Redirection vers FedaPay…</div>';
           setTimeout(() => { window.location.href = donnees.url_paiement; }, 800);
         } else {
@@ -181,51 +178,37 @@
 
     function verifierRetourPaiement() {
       if (window.location.search.indexOf("paiement=ok") !== -1) {
-        const u = utilisateurCourant();
-        if (u && u.role === "vendeur") {
-          const db = chargerDB();
-          const v = db.utilisateurs.find(x => x.id === u.id);
-          if (v && (!v.abonnement || v.abonnement.statut !== "actif")) {
-            v.abonnement = { plan: v.abonnement ? v.abonnement.plan : "Découverte", debut: dateDuJour(), statut: "actif" };
-            enregistrerDB(db);
-          }
-        }
         alert("🎉 Paiement confirmé ! Votre abonnement est désormais actif.");
         window.location.href = "boutique.html";
       }
     }
 
-    function produitsVisibles(db) {
-      return db.produits.filter(p => p.statut === "valide");
-    }
-
-    function afficherFiltres() {
-      const db = chargerDB();
-      const cats = ["Tous", ...new Set(produitsVisibles(db).map(p => p.categorie))];
+    async function afficherFiltres() {
+      const produits = await listerProduits();
+      const cats = ["Tous", ...new Set(produits.map(p => p.categorie))];
       document.getElementById("filtres-categorie").innerHTML = cats.map(c =>
         `<button class="${c === filtre ? "actif" : ""}" onclick="filtrer('${c}')">${c}</button>`).join("");
     }
-    function filtrer(c) { filtre = c; afficherFiltres(); afficherProduits(); }
+    async function filtrer(c) { filtre = c; await rafraichirBoutique(); }
 
-    function afficherProduits() {
-      const db = chargerDB();
-      let liste = produitsVisibles(db);
+    async function afficherProduits() {
+      const produits = await listerProduits();
+      let liste = produits;
       if (filtre !== "Tous") liste = liste.filter(p => p.categorie === filtre);
       const g = document.getElementById("grille-produits");
       if (!liste.length) { g.innerHTML = '<div class="vide">Aucun produit dans cette catégorie pour le moment.</div>'; return; }
       g.innerHTML = liste.map(p => {
-        const v = db.utilisateurs.find(u => u.id === p.vendeurId);
         const st = etatStock(p);
         return `<div class="carte produit-carte">
           <div class="produit-visuel">${p.visuel || "📦"}</div>
           <div class="corps">
             <div class="tag-categorie">${p.categorie}</div>
             <h3>${echapper(p.nom)}</h3>
-            <div class="vendeur">Vendu par ${v ? echapper(v.nom) : "Vendeur EBENEZER"}</div>
+            <div class="vendeur">Vendu par ${p.vendeurNom ? echapper(p.vendeurNom) : "Vendeur EBENEZER"}</div>
             <div class="prix">${fmtPrix(p.prix)}</div>
             <p style="font-size:.9rem;">${echapper(p.description)}</p>
             <div style="margin:.5rem 0;"><span class="badge ${st.classe}">${st.texte}</span></div>
-            ${p.stock === 0
+            ${parseInt(p.stock, 10) === 0
               ? '<button class="btn petit" style="margin-top:.4rem;opacity:.5;cursor:not-allowed;" disabled>Indisponible</button>'
               : `<button class="btn petit" style="margin-top:.4rem;" onclick="commanderProduit('${echapper(p.nom)}', ${p.prix}, '${p.id}')">🛒 Commander</button>`}
           </div>
@@ -234,34 +217,32 @@
     }
 
     /* ---------- Gestion du stock (vendeur) ---------- */
-    function definirStockVendeur(id, valeur) {
-      const nouveau = definirStock(id, valeur);
-      if (nouveau === 0) alert("⚠️ Stock à zéro : le produit apparaît « En rupture » et ne peut plus être commandé.");
-      afficherEspaceVendeur();
-      afficherProduits();
+    async function definirStockVendeur(id, valeur) {
+      try { await definirStock(id, valeur); } catch (e) { alert(e.message); }
+      await afficherEspaceVendeur();
+      await afficherProduits();
     }
-    function ajusterStockVendeur(id, delta) {
-      ajusterStock(id, delta);
-      afficherEspaceVendeur();
-      afficherProduits();
+    async function ajusterStockVendeur(id, delta) {
+      try { await ajusterStock(id, delta); } catch (e) { alert(e.message); }
+      await afficherEspaceVendeur();
+      await afficherProduits();
     }
 
     function commanderProduit(nom, prix, id) {
-      const u = utilisateurCourant();
       sessionStorage.setItem("eb_commande_produit", JSON.stringify({ nom, prix, id }));
-      if (!u) { alert("Créez un compte client ou connectez-vous pour finaliser la commande."); }
-      window.location.href = "commande.html?produit=1";
+      utilisateurCourant().then(u => {
+        if (!u) { alert("Créez un compte client ou connectez-vous pour finaliser la commande."); }
+        window.location.href = "commande.html?produit=1";
+      });
     }
 
-    function afficherEspaceVendeur() {
-      const u = utilisateurCourant();
+    async function afficherEspaceVendeur() {
+      const u = await utilisateurCourant();
       const section = document.getElementById("vendeur");
       if (!u || u.role !== "vendeur") return;
       section.style.display = "";
-      const db = chargerDB();
-      const ab = u.abonnement;
-      document.getElementById("mes-produits").innerHTML = db.produits
-        .filter(p => p.vendeurId === u.id)
+      const [produits, ab] = await Promise.all([mesProduits(), monAbonnement()]);
+      document.getElementById("mes-produits").innerHTML = produits
         .map(p => {
           const st = etatStock(p);
           return `<tr>
@@ -288,25 +269,27 @@
         `${infos} &nbsp;•&nbsp; Les produits en « attente » sont vérifiés par le propriétaire avant publication.`;
     }
 
-    function publierProduit() {
-      const u = utilisateurCourant();
+    async function publierProduit() {
+      const u = await utilisateurCourant();
       if (!u || u.role !== "vendeur") { alert("Connectez-vous avec un compte vendeur."); return; }
       const nom = document.getElementById("prod-nom").value.trim();
       const prix = parseInt(document.getElementById("prod-prix").value, 10);
       if (!nom || !prix) { alert("Veuillez indiquer le nom et le prix du produit."); return; }
-      ajouterProduit({
-        vendeurId: u.id, nom, prix,
-        stock: Math.max(0, parseInt(document.getElementById("prod-stock").value, 10) || 0),
-        categorie: document.getElementById("prod-categorie").value,
-        description: document.getElementById("prod-desc").value.trim(),
-        visuel: document.getElementById("prod-visuel").value.trim() || "📦"
-      });
+      try {
+        await ajouterProduit({
+          nom, prix,
+          stock: Math.max(0, parseInt(document.getElementById("prod-stock").value, 10) || 0),
+          categorie: document.getElementById("prod-categorie").value,
+          description: document.getElementById("prod-desc").value.trim(),
+          visuel: document.getElementById("prod-visuel").value.trim() || "📦"
+        });
+      } catch (e) { alert(e.message); return; }
       document.getElementById("prod-message").innerHTML =
         '<div class="alerte-ok">✅ Produit soumis ! Il sera visible après validation par le propriétaire.</div>';
       document.getElementById("prod-nom").value = ""; document.getElementById("prod-prix").value = "";
       document.getElementById("prod-desc").value = "";
       document.getElementById("prod-stock").value = "10";
-      afficherEspaceVendeur();
+      await afficherEspaceVendeur();
     }
 
     initialiserPage("boutique.html");

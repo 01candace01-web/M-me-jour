@@ -121,7 +121,7 @@ CREATE TABLE voitures_parcs (
 DROP TABLE IF EXISTS commandes;
 CREATE TABLE commandes (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  type           ENUM('livraison','produit','location') NOT NULL,
+  type           ENUM('livraison','produit','location','achat') NOT NULL,
   client_id      INT UNSIGNED NULL,
   client_nom     VARCHAR(120) NOT NULL,
   telephone      VARCHAR(30)  NOT NULL DEFAULT '',

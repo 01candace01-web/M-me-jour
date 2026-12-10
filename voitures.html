@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achat de voitures sur les parcs — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="voitures.html">
+  <header class="site" id="entete"></header>
+
+  <div class="bandeau-page">
+    <h1>🚘 Achat de voitures sur les parcs</h1>
+    <div class="fil">Accueil » Achat de voitures sur les parcs</div>
+  </div>
+
+  <section>
+    <div class="titre-section">
+      <h2>Voitures disponibles sur les parcs</h2>
+      <p>Nous sélectionnons pour vous des voitures fiables dans les parcs — visite organisée avec notre équipe avant tout achat</p>
+    </div>
+    <div class="filtres" id="filtres-parcs"></div>
+    <div class="grille grille-3" id="grille-voitures-parcs"></div>
+  </section>
+
+  <section id="reserver">
+    <div class="titre-section">
+      <h2>Réserver une visite ou un achat</h2>
+      <p>Indiquez la voiture qui vous intéresse — nous organisons la visite au parc et l'accompagnement administratif</p>
+    </div>
+    <div class="formulaire">
+      <div class="ligne-2">
+        <div class="champ"><label>Votre nom</label><input id="ach-nom" placeholder="Nom complet"></div>
+        <div class="champ"><label>Téléphone</label><input id="ach-tel" placeholder="+229 …"></div>
+      </div>
+      <div class="champ"><label>Voiture souhaitée</label><select id="ach-voiture"></select></div>
+      <div class="ligne-2">
+        <div class="champ"><label>Date de visite souhaitée</label><input id="ach-date" type="date"></div>
+        <div class="champ"><label>Intention</label>
+          <select id="ach-intention">
+            <option>Visite / essai du véhicule</option>
+            <option>Achat direct</option>
+            <option>Demander plus d'informations</option>
+          </select>
+        </div>
+      </div>
+      <div class="champ"><label>Précisions (budget, négociation, documents…)</label><textarea id="ach-notes" rows="2"></textarea></div>
+      <button class="btn" onclick="envoyerDemandeAchat()">✅ Envoyer ma demande</button>
+      <div id="ach-message"></div>
+    </div>
+  </section>
+
+  <div class="bandeau">
+    <h2>Une question sur une voiture du parc ?</h2>
+    <p>Écrivez directement au propriétaire depuis la page Discussion, réponse rapide garantie.</p>
+    <a href="discussion.html" class="btn btn-jaune">💬 Nous écrire</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store-server.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let filtreParc = "Tous";
+    let voitureChoisie = null;
+    let _parcs = [];
+
+    async function init_voitures() {
+      const catalogue = await chargerCatalogue();
+      _parcs = catalogue.voituresParcs || [];
+      document.getElementById("ach-date").value = dateDuJour();
+      document.getElementById("ach-voiture").innerHTML = _parcs
+        .map(v => `<option value="${v.id}">${v.nom} — ${fmtPrix(v.prix)} — ${v.parc}</option>`).join("");
+      document.getElementById("ach-voiture").addEventListener("change", () => {
+        voitureChoisie = null;
+      });
+      afficherFiltresParcs();
+      afficherVoituresParcs();
+    }
+
+    function afficherFiltresParcs() {
+      const parcs = ["Tous", ...new Set(_parcs.map(v => v.parc))];
+      document.getElementById("filtres-parcs").innerHTML = parcs.map(p =>
+        `<button class="${p === filtreParc ? "actif" : ""}" onclick="filtrerParc('${p}')">${p}</button>`).join("");
+    }
+    function filtrerParc(p) { filtreParc = p; afficherFiltresParcs(); afficherVoituresParcs(); }
+
+    function afficherVoituresParcs() {
+      let liste = _parcs;
+      if (filtreParc !== "Tous") liste = liste.filter(v => v.parc === filtreParc);
+      document.getElementById("grille-voitures-parcs").innerHTML = liste.map(v => `
+        <div class="carte">
+          <div class="produit-visuel" style="height:130px;">${v.visuel}</div>
+          <h3>${v.nom}</h3>
+          <div class="tag-categorie">${v.parc} • ${v.km}</div>
+          <div class="prix">${fmtPrix(v.prix)}</div>
+          <p style="font-size:.9rem;">${v.description}</p>
+          <button class="btn petit" style="margin-top:.9rem;" onclick="choisirVoitureParc('${v.id}')">Réserver une visite</button>
+        </div>`).join("") || '<div class="vide">Aucune voiture dans ce parc pour le moment.</div>';
+    }
+
+    function choisirVoitureParc(id) {
+      document.getElementById("reserver").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("ach-voiture").value = String(id);
+    }
+
+    async function envoyerDemandeAchat() {
+      const nom = document.getElementById("ach-nom").value.trim();
+      const tel = document.getElementById("ach-tel").value.trim();
+      const v = _parcs.find(x => String(x.id) === document.getElementById("ach-voiture").value);
+      if (!nom || !tel || !v) { alert("Veuillez remplir votre nom, votre téléphone et choisir une voiture."); return; }
+      try {
+        await creerCommande({
+          type: "achat",
+          clientNom: nom,
+          telephone: tel,
+          adresse: v.parc,
+          details: `Achat de voiture sur parc — ${v.nom} (${fmtPrix(v.prix)}, ${v.km}, ${v.parc}). Intention : ${document.getElementById("ach-intention").value}. Visite souhaitée : ${document.getElementById("ach-date").value}. ${document.getElementById("ach-notes").value.trim()}`,
+          montant: v.prix
+        });
+      } catch (e) { alert(e.message); return; }
+      document.getElementById("ach-message").innerHTML =
+        '<div class="alerte-ok">✅ Demande envoyée ! Le propriétaire la voit dans son tableau de bord et vous appelle pour organiser la visite au parc.</div>';
+      document.getElementById("ach-notes").value = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    initialiserPage("voitures.html");
+  </script>
+</body>
+</html>

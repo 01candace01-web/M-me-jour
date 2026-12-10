@@ -26,6 +26,11 @@
     </div>
 
     <div id="zone-chat" style="display:none;">
+      <div id="selecteur-client" style="display:none;max-width:760px;margin:0 auto 1rem;">
+        <div class="champ"><label>👤 Client à qui répondre</label>
+          <select id="liste-clients-chat" style="padding:.6rem;"><option value="">— Choisissez un client —</option></select>
+        </div>
+      </div>
       <div class="chat-boite">
         <div class="chat-entete">👑 Propriétaire EBENEZER TRANS <span style="margin-left:auto;font-size:.8rem;font-weight:400;opacity:.85;">● en ligne</span></div>
         <div class="chat-messages" id="chat-messages"></div>
@@ -42,45 +47,60 @@
 
   <footer id="pied"></footer>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
-    function init_discussion() {
-      const u = utilisateurCourant();
+    let _role = null;
+    let _clientChoisi = null;
+
+    async function init_discussion() {
+      const u = await utilisateurCourant();
       if (!u) {
         document.getElementById("zone-non-connecte").style.display = "";
         return;
       }
+      _role = u.role;
       document.getElementById("zone-chat").style.display = "";
-      afficherMessages();
-      setInterval(afficherMessages, 1500);
+      if (u.role === "admin") {
+        document.getElementById("selecteur-client").style.display = "";
+        const db = await chargerTableauAdmin();
+        document.getElementById("liste-clients-chat").innerHTML =
+          '<option value="">— Choisissez un client —</option>' +
+          db.clients.map(c => `<option value="${c.id}">${echapper(c.nom)} (${c.nbMessages} message(s))</option>`).join("");
+        document.getElementById("liste-clients-chat").addEventListener("change", async e => {
+          _clientChoisi = e.target.value || null;
+          await afficherMessages();
+        });
+      }
+      await afficherMessages();
+      setInterval(afficherMessages, 2500);
     }
 
-    function afficherMessages() {
-      const u = utilisateurCourant();
-      if (!u) return;
-      const db = chargerDB();
-      const msgs = db.messages.filter(m => m.clientId === u.id);
+    async function afficherMessages() {
+      const msgs = await listerMessages(_clientChoisi);
       const boite = document.getElementById("chat-messages");
-      boite.innerHTML = msgs.map(m => `
-        <div class="bulle ${m.de === "client" ? "moi" : "autre"}">
-          ${echapper(m.texte)}
+      boite.innerHTML = msgs.map(m => {
+        const moi = _role === "admin" ? m.de === "admin" : m.de === "client";
+        const prefixe = _role === "admin" && m.de === "client" && m.clientNom ? "<b>" + echapper(m.clientNom) + " :</b> " : "";
+        return `
+        <div class="bulle ${moi ? "moi" : "autre"}">
+          ${prefixe}${echapper(m.texte)}
           <span class="heure">${m.date}</span>
-        </div>`).join("") || '<div class="vide">Aucun message. Dites bonjour 👋</div>';
+        </div>`;
+      }).join("") || '<div class="vide">Aucun message. Dites bonjour 👋</div>';
       boite.scrollTop = boite.scrollHeight;
     }
 
-    function envoyerChat() {
+    async function envoyerChat() {
       const champ = document.getElementById("chat-texte");
       const texte = champ.value.trim();
       if (!texte) return;
-      const u = utilisateurCourant();
-      if (!u) return;
-      envoyerMessage(u.id, "client", texte);
+      if (_role === "admin" && !_clientChoisi) { alert("Choisissez d'abord un client à qui répondre."); return; }
+      try {
+        await envoyerMessage(texte, _clientChoisi);
+      } catch (e) { alert(e.message); return; }
       champ.value = "";
-      afficherMessages();
-      /* Le propriétaire répond automatiquement (démo) */
-      setTimeout(() => { reponseAutoProprietaire(u.id, texte); afficherMessages(); }, 1200);
+      await afficherMessages();
     }
 
     initialiserPage("discussion.html");

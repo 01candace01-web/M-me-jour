@@ -47,14 +47,16 @@
 
   <footer id="pied"></footer>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
     let vehiculeChoisi = null;
+    let _voitures = [];
 
-    function init_location() {
-      const db = chargerDB();
-      document.getElementById("grille-voitures").innerHTML = db.voitures.map(v => `
+    async function init_location() {
+      const catalogue = await chargerCatalogue();
+      _voitures = catalogue.voitures || [];
+      document.getElementById("grille-voitures").innerHTML = _voitures.map(v => `
         <div class="carte">
           <div class="produit-visuel" style="height:130px;">${v.visuel}</div>
           <h3>${v.nom}</h3>
@@ -63,7 +65,7 @@
           <button class="btn petit" style="margin-top:.9rem;" onclick="choisirVehicule('${v.nom}')">Réserver</button>
         </div>`).join("");
       const sel = document.getElementById("res-vehicule");
-      sel.innerHTML = db.voitures.map(v => `<option value="${v.id}">${v.nom} — ${fmtPrix(v.prixJour)}/jour</option>`).join("");
+      sel.innerHTML = _voitures.map(v => `<option value="${v.id}">${v.nom} — ${fmtPrix(v.prixJour)}/jour</option>`).join("");
       sel.addEventListener("change", majTotal);
       document.getElementById("res-jours").addEventListener("input", majTotal);
       document.getElementById("res-date").value = dateDuJour();
@@ -72,33 +74,31 @@
 
     function choisirVehicule(nom) {
       document.getElementById("reserver").scrollIntoView({ behavior: "smooth" });
-      const db = chargerDB();
-      const v = db.voitures.find(x => x.nom === nom);
-      if (v) { document.getElementById("res-vehicule").value = v.id; majTotal(); }
+      const v = _voitures.find(x => x.nom === nom);
+      if (v) { document.getElementById("res-vehicule").value = String(v.id); majTotal(); }
     }
 
     function majTotal() {
-      const db = chargerDB();
-      const v = db.voitures.find(x => x.id === document.getElementById("res-vehicule").value);
+      const v = _voitures.find(x => String(x.id) === document.getElementById("res-vehicule").value);
       const jours = Math.max(1, parseInt(document.getElementById("res-jours").value, 10) || 1);
       vehiculeChoisi = v ? { nom: v.nom, jours, total: v.prixJour * jours } : null;
       document.getElementById("res-total").textContent = v ? `Total estimé : ${fmtPrix(v.prixJour * jours)} pour ${jours} jour(s)` : "";
     }
 
-    function envoyerReservation() {
+    async function envoyerReservation() {
       const nom = document.getElementById("res-nom").value.trim();
       const tel = document.getElementById("res-tel").value.trim();
       if (!nom || !tel || !vehiculeChoisi) { alert("Veuillez remplir votre nom, téléphone et choisir un véhicule."); return; }
-      const u = utilisateurCourant();
-      creerCommande({
-        type: "location",
-        clientId: u ? u.id : null,
-        clientNom: nom,
-        telephone: tel,
-        adresse: document.getElementById("res-notes").value.trim() || "À convenir",
-        details: `Location ${vehiculeChoisi.nom} — ${vehiculeChoisi.jours} jour(s), début le ${document.getElementById("res-date").value}`,
-        montant: vehiculeChoisi.total
-      });
+      try {
+        await creerCommande({
+          type: "location",
+          clientNom: nom,
+          telephone: tel,
+          adresse: document.getElementById("res-notes").value.trim() || "À convenir",
+          details: `Location ${vehiculeChoisi.nom} — ${vehiculeChoisi.jours} jour(s), début le ${document.getElementById("res-date").value}`,
+          montant: vehiculeChoisi.total
+        });
+      } catch (e) { alert(e.message); return; }
       document.getElementById("res-message").innerHTML =
         '<div class="alerte-ok">✅ Réservation envoyée ! Le propriétaire EBENEZER TRANS la voit dans son tableau de bord et vous contactera pour confirmer.</div>';
     }

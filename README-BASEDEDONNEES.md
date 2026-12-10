@@ -15,7 +15,10 @@ et une API PHP, avec mots de passe hachés (bcrypt) et sessions PHP.
 | `php/commandes.php` | Commandes : créer, statuts, assigner un livreur |
 | `php/messages.php` | Page Discussion : conversations client ↔ admin |
 | `php/abonnements.php` | Abonnements vendeurs + suivi des transactions FedaPay |
-| `js/store-server.js` | Couche cliente JS qui remplace `store.js` |
+| `php/catalogue.php` | Catalogues publics (motos, tricycles, GPS, voitures, actualités, vidéos) |
+| `php/admin.php` | Données du tableau de bord + création de comptes livreurs |
+| `js/store-server.js` | Couche cliente JS (utilisée par toutes les pages) |
+| `js/app.js` | En-tête, pied de page, session (asynchrone) |
 
 ## 2. Installation (XAMPP / WAMP / hébergement cPanel)
 
@@ -25,8 +28,8 @@ et une API PHP, avec mots de passe hachés (bcrypt) et sessions PHP.
 2. **Configurer l'accès** : ouvrez `php/db.php` et renseignez `DB_HOTE`, `DB_NOM`, `DB_USER`, `DB_PASS`.
 3. **Déposer les fichiers** : placez `php/` et `js/` dans le dossier du site (à côté des pages HTML).
    Le fichier `config.php` FedaPay existant reste tel quel dans son dossier.
-4. **Basculer les pages** : dans chaque page HTML, remplacez
-   `<script src="store.js"></script>` par `<script src="store-server.js"></script>`.
+4. **C'est tout.** Toutes les pages utilisent déjà `<script src="js/store-server.js"></script>`
+   et parlent à la base via les API PHP. L'ancien `js/store.js` (localStorage) a été retiré.
 
 ## 3. Comptes de démonstration
 
@@ -44,8 +47,9 @@ et une API PHP, avec mots de passe hachés (bcrypt) et sessions PHP.
 - **Mots de passe hachés** : les mots de passe ne sont plus stockés en clair.
   Nouvelle inscription → `password_hash()` ; connexion → `password_verify()`.
 - **Fonctions asynchrones** : `utilisateurCourant()`, `connecter()`, `ajouterProduit()`,
-  `creerCommande()`, etc. renvoient maintenant des promesses. Dans les pages,
-  utilisez `await` (fonctions `init_*` rendues `async`).
+  `creerCommande()`, etc. renvoient des promesses ; toutes les pages utilisent `await`.
+- **Catalogues servis par la base** : motos, tricycles, GPS, voitures, actualités et
+  vidéos proviennent des tables MySQL (modifiez-les dans phpMyAdmin, sans toucher au code).
 - **Sessions côté serveur** : la session est un cookie PHP (`$_SESSION`), plus de
   champ `session` dans le localStorage.
 - **Sécurité** : requêtes préparées (injection SQL impossible), contrôle des rôles

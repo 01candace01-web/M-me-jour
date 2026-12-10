@@ -43,13 +43,13 @@
 
   <footer id="pied"></footer>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
     let produitCommandeId = null;
 
-    function init_commande() {
-      const u = utilisateurCourant();
+    async function init_commande() {
+      const u = await utilisateurCourant();
       if (u) {
         document.getElementById("cmd-nom").value = u.nom;
         document.getElementById("cmd-tel").value = u.telephone || "";
@@ -66,25 +66,25 @@
       }
     }
 
-    function envoyerCommande() {
+    async function envoyerCommande() {
       const nom = document.getElementById("cmd-nom").value.trim();
       const tel = document.getElementById("cmd-tel").value.trim();
       const depart = document.getElementById("cmd-depart").value.trim();
       const arrivee = document.getElementById("cmd-arrivee").value.trim();
       if (!nom || !tel || !depart || !arrivee) { alert("Veuillez remplir le nom, le téléphone et les deux adresses."); return; }
-      const u = utilisateurCourant();
       const montant = parseInt(document.getElementById("cmd-montant").value, 10) || 0;
-      creerCommande({
-        type: "produit",
-        clientId: u ? u.id : null,
-        clientNom: nom,
-        telephone: tel,
-        adresse: arrivee,
-        details: `${document.getElementById("cmd-type").value} — De : ${depart} → À : ${arrivee} (${document.getElementById("cmd-horaire").value}). ${document.getElementById("cmd-details").value.trim()}`,
-        montant
-      });
-      /* Le stock du produit commandé diminue automatiquement */
-      if (produitCommandeId) decrementerStock(produitCommandeId);
+      try {
+        await creerCommande({
+          type: "produit",
+          clientNom: nom,
+          telephone: tel,
+          adresse: arrivee,
+          details: `${document.getElementById("cmd-type").value} — De : ${depart} → À : ${arrivee} (${document.getElementById("cmd-horaire").value}). ${document.getElementById("cmd-details").value.trim()}`,
+          montant
+        });
+        /* Le stock du produit commandé diminue automatiquement */
+        if (produitCommandeId) { try { await decrementerStock(produitCommandeId); } catch (e) {} }
+      } catch (e) { alert(e.message); return; }
       document.getElementById("cmd-message").innerHTML =
         '<div class="alerte-ok">🎉 Commande enregistrée ! Le propriétaire la voit immédiatement dans son tableau de bord et assignera un livreur. <b>Dès qu\'un livreur est assigné, son ID vous est envoyé</b> dans votre <a href="dashboard.html#compte" style="font-weight:700;">espace client</a> et sur la page <a href="discussion.html" style="font-weight:700;">Discussion</a>.</div>';
       document.getElementById("cmd-depart").value = ""; document.getElementById("cmd-arrivee").value = "";

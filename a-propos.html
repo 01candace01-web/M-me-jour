@@ -66,7 +66,7 @@
     </div>
     <div class="grille grille-3" id="grille-videos"></div>
     <div class="note-info" style="max-width:760px;margin:2rem auto 0;">
-      🎥 <b>Pour ajouter vos vraies vidéos :</b> ouvrez <code>js/store.js</code> (section <code>promosVideos</code>).
+      🎥 <b>Pour ajouter vos vraies vidéos :</b> enregistrez-les dans la table <code>promos_videos</code> de la base de données.
       Collez le lien d'une vidéo YouTube de l'entreprise, <b>ou</b> déposez un fichier vidéo dans un dossier
       <code>videos/</code> et indiquez son chemin (ex : <code>fichier: "videos/promo-livraison.mp4"</code>).
     </div>
@@ -88,13 +88,16 @@
 
   <footer id="pied"></footer>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
-    function init_a_propos() {
-      const db = chargerDB();
-      afficherChiffresAnimes("grille-chiffres", db.chiffres);
-      afficherVideos(db.promosVideos || []);
+    let _videos = [];
+
+    async function init_a_propos() {
+      afficherChiffresAnimes("grille-chiffres", CHIFFRES_CLES);
+      const catalogue = await chargerCatalogue();
+      _videos = catalogue.promosVideos || [];
+      afficherVideos(_videos);
     }
 
     /* ---------- Vidéos de promotion ---------- */
@@ -124,8 +127,7 @@
     }
 
     function lireVideo(id) {
-      const db = chargerDB();
-      const v = (db.promosVideos || []).find(x => x.id === id);
+      const v = _videos.find(x => String(x.id) === String(id));
       if (!v) return;
       const yt = idYoutube(v.youtube);
       document.getElementById("cadre-video").innerHTML = yt

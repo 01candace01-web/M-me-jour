@@ -103,20 +103,20 @@
 
   <footer id="pied"></footer>
 
-  <script src="js/store.js"></script>
+  <script src="js/store-server.js"></script>
   <script src="js/app.js"></script>
   <script>
-    function init_dashboard() {
-      const u = protegerPage(["admin", "livreur", "client"]);
+    async function init_dashboard() {
+      const u = await protegerPage(["admin", "livreur", "client"]);
       if (!u) return;
-      if (u.role === "admin") { document.getElementById("zone-admin").style.display = ""; rafraichirAdmin(); }
-      else if (u.role === "livreur") { document.getElementById("zone-livreur").style.display = ""; rafraichirLivreur(u); }
-      else { document.getElementById("zone-client").style.display = ""; rafraichirClient(u); }
+      if (u.role === "admin") { document.getElementById("zone-admin").style.display = ""; await rafraichirAdmin(); }
+      else if (u.role === "livreur") { document.getElementById("zone-livreur").style.display = ""; await rafraichirLivreur(u); }
+      else { document.getElementById("zone-client").style.display = ""; await rafraichirClient(u); }
     }
 
     /* ============ ADMIN (propriétaire) ============ */
-    function rafraichirAdmin() {
-      const db = chargerDB();
+    async function rafraichirAdmin() {
+      const db = await chargerTableauAdmin();
       const recettes = db.commandes.filter(c => c.statut === "livree").reduce((s, c) => s + c.montant, 0);
       document.getElementById("stats-admin").innerHTML = `
         <div class="stat"><div class="valeur">${db.commandes.length}</div><div class="libelle">Commandes totales</div></div>
@@ -144,43 +144,51 @@
 
     function afficherCommandesAdmin(db) {
       document.getElementById("tbl-commandes").innerHTML = db.commandes.slice().reverse().map(c => {
-        const liv = c.livreurId ? db.utilisateurs.find(u => u.id === c.livreurId) : null;
         const options = db.utilisateurs.filter(u => u.role === "livreur")
-          .map(u => `<option value="${u.id}" ${c.livreurId === u.id ? "selected" : ""}>${echapper((u.identifiant ? u.identifiant + " · " : "") + u.nom)}</option>`).join("");
+          .map(u => `<option value="${u.id}" ${String(c.livreurId) === String(u.id) ? "selected" : ""}>${echapper((u.identifiant ? u.identifiant + " · " : "") + u.nom)}</option>`).join("");
         return `<tr>
-          <td><b>${c.id.slice(0, 8)}</b></td>
-          <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚘 Achat voiture" : "🚗 Location"}</td>
+          <td><b>${String(c.id).slice(0, 8)}</b></td>
+          <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚗 Achat voiture" : "🚗 Location"}</td>
           <td>${echapper(c.clientNom)}<br><small style="color:var(--gris);">${echapper(c.telephone)}</small></td>
           <td style="max-width:280px;">${echapper(c.details)}</td>
           <td><b>${fmtPrix(c.montant)}</b></td>
           <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>
           <td>
-            <select onchange="assignerLivreur('${c.id}', this.value)" style="min-width:130px;padding:.35rem;">
+            <select onchange="assignerLivreurUI('${c.id}', this.value)" style="min-width:130px;padding:.35rem;">
               <option value="">— Assigner —</option>${options}
             </select>
           </td>
           <td>
-            ${c.statut !== "livree" ? `<button class="btn vert petit" onclick="changerStatutCommande('${c.id}','livree');rafraichirAdmin();">✔ Livrée</button>` : "—"}
+            ${c.statut !== "livree" ? `<button class="btn vert petit" onclick="marquerLivreeAdmin('${c.id}')">✔ Livrée</button>` : "—"}
           </td>
         </tr>`;
       }).join("") || '<tr><td colspan="8" class="vide">Aucune commande pour le moment.</td></tr>';
     }
 
+    async function assignerLivreurUI(id, livreurId) {
+      if (!livreurId) return;
+      try { await assignerLivreur(id, livreurId); } catch (e) { alert(e.message); }
+      await rafraichirAdmin();
+    }
+    async function marquerLivreeAdmin(id) {
+      try { await changerStatutCommande(id, "livree"); } catch (e) { alert(e.message); }
+      await rafraichirAdmin();
+    }
+
     function afficherProduitsAdmin(db) {
       document.getElementById("tbl-produits").innerHTML = db.produits.slice().reverse().map(p => {
-        const v = db.utilisateurs.find(u => u.id === p.vendeurId);
         const st = etatStock(p);
         return `<tr>
           <td>${p.visuel || "📦"} <b>${echapper(p.nom)}</b></td>
-          <td>${v ? echapper(v.nom) : "—"}</td>
+          <td>${p.vendeurNom ? echapper(p.vendeurNom) : "—"}</td>
           <td>${p.categorie}</td>
           <td>${fmtPrix(p.prix)}</td>
           <td>
             <div style="display:flex;align-items:center;gap:.3rem;">
-              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStock('${p.id}', -1);rafraichirAdmin();">−</button>
-              <input type="number" min="0" value="${p.stock === undefined ? 10 : p.stock}" style="width:64px;padding:.3rem .4rem;text-align:center;"
-                     onchange="definirStock('${p.id}', this.value);rafraichirAdmin();">
-              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStock('${p.id}', 1);rafraichirAdmin();">+</button>
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStockAdmin('${p.id}', -1)">−</button>
+              <input type="number" min="0" value="${p.stock}" style="width:64px;padding:.3rem .4rem;text-align:center;"
+                     onchange="definirStockAdmin('${p.id}', this.value)">
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStockAdmin('${p.id}', 1)">+</button>
             </div>
             <small style="color:var(--gris);">${st.texte}</small>
           </td>
@@ -192,7 +200,18 @@
         </tr>`;
       }).join("") || '<tr><td colspan="7" class="vide">Aucun produit soumis.</td></tr>';
     }
-    function validerProduit(id, statut) { changerStatutProduit(id, statut); rafraichirAdmin(); }
+    async function validerProduit(id, statut) {
+      try { await changerStatutProduit(id, statut); } catch (e) { alert(e.message); }
+      await rafraichirAdmin();
+    }
+    async function ajusterStockAdmin(id, delta) {
+      try { await ajusterStock(id, delta); } catch (e) { alert(e.message); }
+      await rafraichirAdmin();
+    }
+    async function definirStockAdmin(id, valeur) {
+      try { await definirStock(id, valeur); } catch (e) { alert(e.message); }
+      await rafraichirAdmin();
+    }
 
     function afficherAbonnementsAdmin(db) {
       document.getElementById("tbl-abonnements").innerHTML = db.utilisateurs
@@ -210,7 +229,7 @@
       document.getElementById("tbl-livreurs").innerHTML = db.utilisateurs
         .filter(u => u.role === "livreur")
         .map(u => {
-          const courses = db.commandes.filter(c => c.livreurId === u.id);
+          const courses = db.commandes.filter(c => String(c.livreurId) === String(u.id));
           return `<tr>
             <td><b>${echapper(u.identifiant || "—")}</b></td>
             <td>${echapper(u.nom)}</td>
@@ -221,77 +240,78 @@
         }).join("");
     }
 
-    function ajouterLivreur() {
+    async function ajouterLivreur() {
       const nom = document.getElementById("liv-nom").value.trim();
       const identifiant = document.getElementById("liv-id").value.trim();
       const email = document.getElementById("liv-email").value.trim();
       const pass = document.getElementById("liv-pass").value;
       if (!nom || !identifiant || !email || !pass) { alert("Remplissez tous les champs du livreur."); return; }
-      const db = chargerDB();
-      if (db.utilisateurs.some(u => u.email.toLowerCase() === email.toLowerCase())) { alert("Cet email existe déjà."); return; }
-      db.utilisateurs.push({ id: nouvelId("u"), role: "livreur", nom, email, motDePasse: pass, telephone: "", identifiant, abonnement: null });
-      enregistrerDB(db);
+      try {
+        await ajouterLivreurCompte({ nom, identifiant, email, motDePasse: pass });
+      } catch (e) { alert(e.message); return; }
       document.getElementById("liv-message").innerHTML = '<div class="alerte-ok">✅ Livreur créé ! Il peut se connecter avec ses identifiants.</div>';
       document.getElementById("liv-nom").value = ""; document.getElementById("liv-id").value = "";
       document.getElementById("liv-email").value = ""; document.getElementById("liv-pass").value = "";
-      rafraichirAdmin();
+      await rafraichirAdmin();
     }
 
     function afficherClientsAdmin(db) {
-      document.getElementById("tbl-clients").innerHTML = db.utilisateurs
-        .filter(u => u.role === "client")
-        .map(u => {
-          const nbCmd = db.commandes.filter(c => c.clientId === u.id).length;
-          const nbMsg = db.messages.filter(m => m.clientId === u.id && m.de === "client").length;
-          return `<tr>
+      document.getElementById("tbl-clients").innerHTML = db.clients
+        .map(u => `<tr>
             <td><b>${echapper(u.nom)}</b></td>
             <td>${echapper(u.email)}</td>
             <td>${echapper(u.telephone || "—")}</td>
-            <td>${nbCmd}</td>
-            <td>${nbMsg} message(s) — <a href="discussion.html" style="color:var(--orange);font-weight:700;">ouvrir</a></td>
-          </tr>`;
-        }).join("") || '<tr><td colspan="5" class="vide">Aucun client inscrit.</td></tr>';
+            <td>${u.nbCommandes}</td>
+            <td>${u.nbMessages} message(s) — <a href="discussion.html" style="color:var(--orange);font-weight:700;">ouvrir</a></td>
+          </tr>`).join("") || '<tr><td colspan="5" class="vide">Aucun client inscrit.</td></tr>';
     }
 
     /* ============ LIVREUR ============ */
-    function rafraichirLivreur(u) {
-      const db = chargerDB();
+    async function rafraichirLivreur(u) {
+      const commandes = await listerCommandes();
       document.getElementById("livreur-bonjour").textContent =
         `Bienvenue ${u.nom} (${u.identifiant || "livreur"}) — voici vos courses assignées`;
-      const courses = db.commandes.filter(c => c.livreurId === u.id);
+      const courses = commandes.filter(c => String(c.livreurId) === String(u.id));
+      const dispo = commandes.filter(c => c.statut === "nouveau" && !c.livreurId);
       document.getElementById("stats-livreur").innerHTML = `
         <div class="stat"><div class="valeur">${courses.filter(c => c.statut === "nouveau" || c.statut === "en_cours").length}</div><div class="libelle">Courses à livrer</div></div>
         <div class="stat"><div class="valeur">${courses.filter(c => c.statut === "livree").length}</div><div class="libelle">Courses terminées</div></div>
-        <div class="stat"><div class="valeur">${db.commandes.filter(c => c.statut === "nouveau" && !c.livreurId).length}</div><div class="libelle">Nouvelles courses disponibles</div></div>`;
-      const dispo = db.commandes.filter(c => c.statut === "nouveau" && !c.livreurId);
+        <div class="stat"><div class="valeur">${dispo.length}</div><div class="libelle">Nouvelles courses disponibles</div></div>`;
       document.getElementById("tbl-courses-livreur").innerHTML = courses.concat(dispo).map(c => {
-        const estMienne = c.livreurId === u.id;
+        const estMienne = String(c.livreurId) === String(u.id);
         return `<tr>
-          <td><b>${c.id.slice(0, 8)}</b></td>
-          <td>${echapper(c.clientNom)}<br><small style="color:var(--gris);">${echapper(c.telephone)}</small></td>
+          <td><b>${String(c.id).slice(0, 8)}</b></td>
+          <td>${echapper(c.clientNom)}</td>
           <td>${echapper(c.telephone)}</td>
           <td style="max-width:280px;">${echapper(c.details)}</td>
           <td><b>${fmtPrix(c.montant)}</b></td>
           <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>
           <td>
             ${estMienne
-              ? (c.statut !== "livree" ? `<button class="btn vert petit" onclick="changerStatutCommande('${c.id}','livree');location.reload();">✔ Marquer livrée</button>` : "Terminée ✅")
-              : `<button class="btn petit" onclick="assignerLivreur('${c.id}','${u.id}');location.reload();">Prendre la course</button>`}
+              ? (c.statut !== "livree" ? `<button class="btn vert petit" onclick="marquerLivreeLivreur('${c.id}')">✔ Marquer livrée</button>` : "Terminée ✅")
+              : `<button class="btn petit" onclick="prendreCourse('${c.id}','${u.id}')">Prendre la course</button>`}
           </td>
         </tr>`;
       }).join("") || '<tr><td colspan="7" class="vide">Aucune course pour le moment.</td></tr>';
     }
+    async function marquerLivreeLivreur(id) {
+      try { await changerStatutCommande(id, "livree"); } catch (e) { alert(e.message); }
+      location.reload();
+    }
+    async function prendreCourse(id, livreurId) {
+      try { await assignerLivreur(id, livreurId); } catch (e) { alert(e.message); }
+      location.reload();
+    }
 
     /* ============ CLIENT ============ */
-    function rafraichirClient(u) {
-      const db = chargerDB();
-      document.getElementById("tbl-commandes-client").innerHTML = db.commandes
-        .filter(c => c.clientId === u.id).slice().reverse()
+    async function rafraichirClient(u) {
+      const commandes = await listerCommandes();
+      document.getElementById("tbl-commandes-client").innerHTML = commandes
         .map(c => {
-          const liv = c.livreurId ? db.utilisateurs.find(x => x.id === c.livreurId) : null;
+          const liv = c.livreurNom ? { identifiant: c.livreurIdentifiant, nom: c.livreurNom } : null;
           return `<tr>
-            <td><b>${c.id.slice(0, 8)}</b></td>
-            <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚘 Achat voiture" : "🚗 Location"}</td>
+            <td><b>${String(c.id).slice(0, 8)}</b></td>
+            <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚗 Achat voiture" : "🚗 Location"}</td>
             <td style="max-width:260px;">${echapper(c.details)}</td>
             <td><b>${fmtPrix(c.montant)}</b></td>
             <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>

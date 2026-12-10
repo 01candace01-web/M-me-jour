@@ -1,13 +1,21 @@
 <?php
 /* ============================================================
-   EBENEZER TRANS — Commandes (livraison, produit, location)
-   GET  ?action=lister            admin : toutes ; livreur : les siennes ; client : les siennes
-   POST ?action=creer             (client ou invité) type, clientNom, telephone, adresse, details, montant
+   EBENEZER TRANS — Commandes (livraison, produit, location, achat)
+   GET  ?action=lister   admin : toutes ; livreur : les siennes + nouvelles disponibles ; client : les siennes
+   POST ?action=creer             type, clientNom, telephone, adresse, details, montant
    POST ?action=changer_statut    (admin/livreur) id, statut
-   POST ?action=assigner_livreur  (admin) id, livreurId
+   POST ?action=assigner_livreur  (admin, ou livreur qui prend une course) id, livreurId
    ============================================================ */
 
 require __DIR__ . '/helpers.php';
+
+$SELECT_COMMANDES =
+    'SELECT c.id, c.type, c.client_id AS clientId, c.client_nom AS clientNom,
+            c.telephone, c.adresse, c.details, c.montant, c.statut,
+            c.livreur_id AS livreurId, c.date_commande AS date,
+            l.nom AS livreurNom, l.identifiant AS livreurIdentifiant
+     FROM commandes c
+     LEFT JOIN utilisateurs l ON l.id = c.livreur_id';
 
 $action = $_GET['action'] ?? '';
 
@@ -16,25 +24,21 @@ if ($action === 'lister') {
     if (!$u) { repondre(false, null, 'Connectez-vous pour voir les commandes.'); }
 
     if ($u['role'] === 'admin') {
-        $stmt = db()->query('SELECT c.*, l.nom AS livreur_nom, l.identifiant AS livreur_identifiant
-                             FROM commandes c
-                             LEFT JOIN utilisateurs l ON l.id = c.livreur_id
-                             ORDER BY c.date_commande DESC, c.id DESC');
-    } elseif ($u['role'] === 'livreur') {
-        $stmt = db()->prepare('SELECT c.*, l.nom AS livreur_nom, l.identifiant AS livreur_identifiant
-                               FROM commandes c
-                               LEFT JOIN utilisateurs l ON l.id = c.livreur_id
-                               WHERE c.livreur_id = ?
-                               ORDER BY c.date_commande DESC, c.id DESC');
-        $stmt->execute([$u['id']]);
-    } else {
-        $stmt = db()->prepare('SELECT c.*, l.nom AS livreur_nom, l.identifiant AS livreur_identifiant
-                               FROM commandes c
-                               LEFT JOIN utilisateurs l ON l.id = c.livreur_id
-                               WHERE c.client_id = ?
-                               ORDER BY c.date_commande DESC, c.id DESC');
-        $stmt->execute([$u['id']]);
+        $stmt = db()->query("$SELECT_COMMANDES ORDER BY c.date_commande DESC, c.id DESC");
+        repondre(true, ['commandes' => $stmt->fetchAll()]);
     }
+
+    if ($u['role'] === 'livreur') {
+        $stmt = db()->prepare(
+            "$SELECT_COMMANDES WHERE c.livreur_id = ? OR (c.statut = 'nouveau' AND c.livreur_id IS NULL)
+             ORDER BY (c.livreur_id = ?) DESC, c.date_commande DESC, c.id DESC"
+        );
+        $stmt->execute([$u['id'], $u['id']]);
+        repondre(true, ['commandes' => $stmt->fetchAll()]);
+    }
+
+    $stmt = db()->prepare("$SELECT_COMMANDES WHERE c.client_id = ? ORDER BY c.date_commande DESC, c.id DESC");
+    $stmt->execute([$u['id']]);
     repondre(true, ['commandes' => $stmt->fetchAll()]);
 }
 
@@ -42,7 +46,7 @@ if ($action === 'creer' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $entree = lire_entree();
     $type = $entree['type'] ?? '';
     $clientNom = trim($entree['clientNom'] ?? '');
-    if (!in_array($type, ['livraison', 'produit', 'location'], true)) {
+    if (!in_array($type, ['livraison', 'produit', 'location', 'achat'], true)) {
         repondre(false, null, 'Type de commande invalide.');
     }
     if ($clientNom === '') { repondre(false, null, 'Le nom du client est obligatoire.'); }
@@ -63,25 +67,7 @@ if ($action === 'creer' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         trim($entree['details'] ?? ''),
         max(0, (int) ($entree['montant'] ?? 0)),
     ]);
-    $id = (int) db()->lastInsertId();
-
-    /* Décrémenter le stock des produits commandés : "Nom x2 ; Nom2 x1" */
-    if ($type === 'produit') {
-        decrementer_stocks_details($entree['details'] ?? '');
-    }
-
-    repondre(true, ['id' => $id]);
-}
-
-/* Décrémente le stock de chaque produit cité dans les détails de la commande */
-function decrementer_stocks_details(string $details): void
-{
-    foreach (explode(';', $details) as $ligne) {
-        if (preg_match('/^(.*?)\s*x\s*(\d+)$/u', trim($ligne), $m)) {
-            $stmt = db()->prepare('UPDATE produits SET stock = GREATEST(0, stock - ?) WHERE nom = ? AND statut = "valide"');
-            $stmt->execute([(int) $m[2], trim($m[1])]);
-        }
-    }
+    repondre(true, ['id' => (int) db()->lastInsertId()]);
 }
 
 if ($action === 'changer_statut' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -104,10 +90,15 @@ if ($action === 'changer_statut' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($action === 'assigner_livreur' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    exiger_role(['admin']);
+    $u = exiger_role(['admin', 'livreur']);
     $entree = lire_entree();
     $id = (int) ($entree['id'] ?? 0);
     $livreurId = (int) ($entree['livreurId'] ?? 0);
+
+    /* Un livreur ne peut prendre une course que pour lui-même */
+    if ($u['role'] === 'livreur' && $livreurId !== (int) $u['id']) {
+        repondre(false, null, 'Un livreur ne peut s’assigner que ses propres courses.');
+    }
 
     $stmt = db()->prepare('SELECT id, nom, telephone, identifiant FROM utilisateurs WHERE id = ? AND role = "livreur"');
     $stmt->execute([$livreurId]);

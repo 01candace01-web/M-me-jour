@@ -49,8 +49,7 @@ function barreHautHTML() {
   </div></div>`;
 }
 
-function enteteHTML(pageActive) {
-  const u = utilisateurCourant();
+function enteteHTML(pageActive, u) {
   let zoneCompte;
   if (u) {
     const cible = u.role === "admin" ? "dashboard.html" : u.role === "livreur" ? "dashboard.html#livreur" : "dashboard.html#compte";
@@ -110,17 +109,18 @@ function piedHTML() {
   <div class="copyright">© ${new Date().getFullYear()} ETS EBENEZER TRANS J.C — Tous droits réservés.</div>`;
 }
 
-function initialiserPage(pageActive) {
+async function initialiserPage(pageActive) {
+  const u = await utilisateurCourant();
   const h = document.getElementById("entete");
   const f = document.getElementById("pied");
-  if (h) h.innerHTML = enteteHTML(pageActive);
+  if (h) h.innerHTML = enteteHTML(pageActive, u);
   if (f) f.innerHTML = piedHTML();
   const init = window["init_" + pageActive.replace(".html", "").replace(/-/g, "_")];
-  if (typeof init === "function") init();
+  if (typeof init === "function") await init();
 }
 
-function protegerPage(rolesAutorises) {
-  const u = utilisateurCourant();
+async function protegerPage(rolesAutorises) {
+  const u = await utilisateurCourant();
   if (!u || !rolesAutorises.includes(u.role)) {
     window.location.href = "connexion.html?redirige=1";
     return null;

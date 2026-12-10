@@ -16,17 +16,20 @@ if ($action === 'lister') {
     if ($u['role'] === 'admin') {
         $clientId = (int) ($_GET['clientId'] ?? 0);
         if ($clientId > 0) {
-            $stmt = db()->prepare('SELECT m.*, c.nom AS client_nom FROM messages m
+            $stmt = db()->prepare('SELECT m.id, m.client_id AS clientId, m.de, m.texte, m.date_message AS date,
+                                   c.nom AS client_nom FROM messages m
                                    LEFT JOIN utilisateurs c ON c.id = m.client_id
                                    WHERE m.client_id = ? ORDER BY m.date_message, m.id');
             $stmt->execute([$clientId]);
         } else {
-            $stmt = db()->query('SELECT m.*, c.nom AS client_nom FROM messages m
+            $stmt = db()->query('SELECT m.id, m.client_id AS clientId, m.de, m.texte, m.date_message AS date,
+                                   c.nom AS client_nom FROM messages m
                                  LEFT JOIN utilisateurs c ON c.id = m.client_id
                                  ORDER BY m.date_message, m.id');
         }
     } else {
-        $stmt = db()->prepare('SELECT m.*, c.nom AS client_nom FROM messages m
+        $stmt = db()->prepare('SELECT m.id, m.client_id AS clientId, m.de, m.texte, m.date_message AS date,
+                                   c.nom AS client_nom FROM messages m
                                LEFT JOIN utilisateurs c ON c.id = m.client_id
                                WHERE m.client_id = ? ORDER BY m.date_message, m.id');
         $stmt->execute([$u['id']]);
