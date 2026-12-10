@@ -18,7 +18,7 @@ const LIEN_TIKTOK   = "https://www.tiktok.com/@ebenezetrans";  // ← à remplac
    et collez-la ci-dessous.
 ------------------------------------------------------------------- */
 const LIEN_MAPS = "https://maps.app.goo.gl/Skqvo8pKE1TRCcFp7";
-const CARTE_GOOGLE_MAPS = "https://www.google.com/maps?q=Cotonou,+B%C3%A9nin&output=embed"; // ← à remplacer par le lien d'intégration
+const CARTE_GOOGLE_MAPS = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d26268.222708059162!2d2.2728889!3d6.3920981!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103ca975bf321551%3A0x3547768dc342ef9b!2sEBENEZER%20TRANS!5e1!3m2!1sfr!2sbj!4v1796916168060!5m2!1sfr!2sbj";
 
 const PAGES_MENU = [
   { fichier: "index.html",      libelle: "Accueil" },
