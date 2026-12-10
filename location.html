@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Location de voitures — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="location.html">
+  <header class="site" id="entete"></header>
+
+  <section>
+    <div class="titre-section">
+      <h2>🚗 Location de voitures</h2>
+      <p>À la journée ou à la semaine — avec ou sans chauffeur</p>
+    </div>
+    <div class="grille grille-3" id="grille-voitures"></div>
+  </section>
+
+  <section id="reserver">
+    <div class="titre-section">
+      <h2>Formulaire de réservation</h2>
+      <p>Nous confirmons la disponibilité par message ou par appel</p>
+    </div>
+    <div class="formulaire">
+      <div class="ligne-2">
+        <div class="champ"><label>Votre nom</label><input id="res-nom" placeholder="Nom complet"></div>
+        <div class="champ"><label>Téléphone</label><input id="res-tel" placeholder="+229 …"></div>
+      </div>
+      <div class="ligne-2">
+        <div class="champ"><label>Véhicule souhaité</label><select id="res-vehicule"></select></div>
+        <div class="champ"><label>Nombre de jours</label><input id="res-jours" type="number" min="1" value="1"></div>
+      </div>
+      <div class="champ"><label>Date de début</label><input id="res-date" type="date"></div>
+      <div class="champ"><label>Précisions (lieu de prise en charge, chauffeur…)</label><textarea id="res-notes" rows="2"></textarea></div>
+      <p id="res-total" style="font-weight:800;color:var(--orange-dark);font-size:1.1rem;"></p>
+      <button class="btn" onclick="envoyerReservation()">Réserver maintenant</button>
+      <div id="res-message"></div>
+    </div>
+  </section>
+
+  <div class="bandeau">
+    <h2>Vous préférez acheter plutôt que louer ?</h2>
+    <p>Découvrez notre sélection de voitures disponibles à l'achat sur les parcs.</p>
+    <a href="voitures.html" class="btn btn-jaune">🚘 Achat de voitures sur les parcs</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let vehiculeChoisi = null;
+
+    function init_location() {
+      const db = chargerDB();
+      document.getElementById("grille-voitures").innerHTML = db.voitures.map(v => `
+        <div class="carte">
+          <div class="produit-visuel" style="height:130px;">${v.visuel}</div>
+          <h3>${v.nom}</h3>
+          <div class="prix">${fmtPrix(v.prixJour)} / jour</div>
+          <p style="font-size:.9rem;">${v.description}</p>
+          <button class="btn petit" style="margin-top:.9rem;" onclick="choisirVehicule('${v.nom}')">Réserver</button>
+        </div>`).join("");
+      const sel = document.getElementById("res-vehicule");
+      sel.innerHTML = db.voitures.map(v => `<option value="${v.id}">${v.nom} — ${fmtPrix(v.prixJour)}/jour</option>`).join("");
+      sel.addEventListener("change", majTotal);
+      document.getElementById("res-jours").addEventListener("input", majTotal);
+      document.getElementById("res-date").value = dateDuJour();
+      majTotal();
+    }
+
+    function choisirVehicule(nom) {
+      document.getElementById("reserver").scrollIntoView({ behavior: "smooth" });
+      const db = chargerDB();
+      const v = db.voitures.find(x => x.nom === nom);
+      if (v) { document.getElementById("res-vehicule").value = v.id; majTotal(); }
+    }
+
+    function majTotal() {
+      const db = chargerDB();
+      const v = db.voitures.find(x => x.id === document.getElementById("res-vehicule").value);
+      const jours = Math.max(1, parseInt(document.getElementById("res-jours").value, 10) || 1);
+      vehiculeChoisi = v ? { nom: v.nom, jours, total: v.prixJour * jours } : null;
+      document.getElementById("res-total").textContent = v ? `Total estimé : ${fmtPrix(v.prixJour * jours)} pour ${jours} jour(s)` : "";
+    }
+
+    function envoyerReservation() {
+      const nom = document.getElementById("res-nom").value.trim();
+      const tel = document.getElementById("res-tel").value.trim();
+      if (!nom || !tel || !vehiculeChoisi) { alert("Veuillez remplir votre nom, téléphone et choisir un véhicule."); return; }
+      const u = utilisateurCourant();
+      creerCommande({
+        type: "location",
+        clientId: u ? u.id : null,
+        clientNom: nom,
+        telephone: tel,
+        adresse: document.getElementById("res-notes").value.trim() || "À convenir",
+        details: `Location ${vehiculeChoisi.nom} — ${vehiculeChoisi.jours} jour(s), début le ${document.getElementById("res-date").value}`,
+        montant: vehiculeChoisi.total
+      });
+      document.getElementById("res-message").innerHTML =
+        '<div class="alerte-ok">✅ Réservation envoyée ! Le propriétaire EBENEZER TRANS la voit dans son tableau de bord et vous contactera pour confirmer.</div>';
+    }
+
+    initialiserPage("location.html");
+  </script>
+</body>
+</html>

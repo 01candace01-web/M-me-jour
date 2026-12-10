@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discussion — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="discussion.html">
+  <header class="site" id="entete"></header>
+
+  <section>
+    <div class="titre-section">
+      <h2>💬 Discussion</h2>
+      <p>Écrivez directement au propriétaire EBENEZER TRANS — réponse rapide garantie</p>
+    </div>
+
+    <div id="zone-non-connecte" style="display:none;max-width:760px;margin:auto;">
+      <div class="carte" style="text-align:center;">
+        <div style="font-size:2.6rem;">💬</div>
+        <h3 style="color:var(--bleu);margin:.6rem 0;">Pour ouvrir une discussion avec le propriétaire</h3>
+        <p style="color:var(--gris);margin-bottom:1.2rem;">Créez un compte client gratuit ou connectez-vous, puis revenez ici pour discuter, poser vos questions sur les tarifs, motos, GPS ou locations.</p>
+        <a href="connexion.html#inscription" class="btn">Créer un compte gratuit</a>
+        <a href="connexion.html" class="btn contour" style="margin-left:.5rem;">Se connecter</a>
+      </div>
+    </div>
+
+    <div id="zone-chat" style="display:none;">
+      <div class="chat-boite">
+        <div class="chat-entete">👑 Propriétaire EBENEZER TRANS <span style="margin-left:auto;font-size:.8rem;font-weight:400;opacity:.85;">● en ligne</span></div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-saisie">
+          <input id="chat-texte" placeholder="Écrivez votre message…" onkeydown="if(event.key==='Enter')envoyerChat();">
+          <button class="btn" onclick="envoyerChat()">Envoyer</button>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--gris);font-size:.85rem;margin-top:1rem;">
+        Vous pouvez aussi nous joindre au 📞 +229 01 43 51 51 38 ou sur nos réseaux (en bas de page).
+      </p>
+    </div>
+  </section>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_discussion() {
+      const u = utilisateurCourant();
+      if (!u) {
+        document.getElementById("zone-non-connecte").style.display = "";
+        return;
+      }
+      document.getElementById("zone-chat").style.display = "";
+      afficherMessages();
+      setInterval(afficherMessages, 1500);
+    }
+
+    function afficherMessages() {
+      const u = utilisateurCourant();
+      if (!u) return;
+      const db = chargerDB();
+      const msgs = db.messages.filter(m => m.clientId === u.id);
+      const boite = document.getElementById("chat-messages");
+      boite.innerHTML = msgs.map(m => `
+        <div class="bulle ${m.de === "client" ? "moi" : "autre"}">
+          ${echapper(m.texte)}
+          <span class="heure">${m.date}</span>
+        </div>`).join("") || '<div class="vide">Aucun message. Dites bonjour 👋</div>';
+      boite.scrollTop = boite.scrollHeight;
+    }
+
+    function envoyerChat() {
+      const champ = document.getElementById("chat-texte");
+      const texte = champ.value.trim();
+      if (!texte) return;
+      const u = utilisateurCourant();
+      if (!u) return;
+      envoyerMessage(u.id, "client", texte);
+      champ.value = "";
+      afficherMessages();
+      /* Le propriétaire répond automatiquement (démo) */
+      setTimeout(() => { reponseAutoProprietaire(u.id, texte); afficherMessages(); }, 1200);
+    }
+
+    initialiserPage("discussion.html");
+  </script>
+</body>
+</html>

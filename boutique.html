@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boutique en ligne — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="boutique.html">
+  <header class="site" id="entete"></header>
+
+  <section>
+    <div class="titre-section">
+      <h2>🛍️ Boutique en ligne</h2>
+      <p>Les produits des vendeurs partenaires de EBENEZER TRANS</p>
+    </div>
+    <div class="filtres" id="filtres-categorie"></div>
+    <div class="grille grille-3" id="grille-produits"></div>
+  </section>
+
+  <section id="vendeur" style="display:none;">
+    <div class="titre-section">
+      <h2>📦 Espace vendeur</h2>
+      <p>Publiez vos produits et gérez votre abonnement</p>
+    </div>
+    <div class="formulaire">
+      <h2>Publier un nouveau produit</h2>
+      <div class="ligne-2">
+        <div class="champ"><label>Nom du produit</label><input id="prod-nom" placeholder="Ex : Miel pur 1L"></div>
+        <div class="champ"><label>Prix (FCFA)</label><input id="prod-prix" type="number" min="0" placeholder="Ex : 8000"></div>
+      </div>
+      <div class="ligne-2">
+        <div class="champ"><label>Catégorie</label>
+          <select id="prod-categorie">
+            <option>Alimentation</option><option>Beauté</option><option>Vêtements</option>
+            <option>Électronique</option><option>Maison</option><option>Autre</option>
+          </select>
+        </div>
+        <div class="champ"><label>Émoji / visuel</label><input id="prod-visuel" placeholder="Ex : 🍯" maxlength="4"></div>
+      </div>
+      <div class="champ"><label>Description</label><textarea id="prod-desc" rows="3" placeholder="Décrivez votre produit…"></textarea></div>
+      <div class="champ"><label>Quantité en stock</label><input id="prod-stock" type="number" min="0" value="10"></div>
+      <button class="btn" onclick="publierProduit()">Publier le produit</button>
+      <div id="prod-message"></div>
+    </div>
+
+    <h3 style="text-align:center;color:var(--bleu);margin:2.4rem 0 1.2rem;">Mes produits publiés</h3>
+    <div class="tableau-wrap"><table>
+      <thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Statut</th><th>Stock</th><th>Date</th></tr></thead>
+      <tbody id="mes-produits"></tbody>
+    </table></div>
+  </section>
+
+  <section id="abonnements">
+    <div class="titre-section">
+      <h2>💳 Abonnements vendeurs</h2>
+      <p>Choisissez le plan qui correspond à votre activité — les vendeurs abonnés publient leurs produits sur cette boutique</p>
+    </div>
+    <div class="grille grille-3" id="grille-plans"></div>
+    <div class="note-info" style="max-width:640px;margin:2rem auto 0;">
+      💡 Pour souscrire : créez un compte vendeur gratuit (bouton <b>S'inscrire</b>), puis cliquez sur <b>Payer avec FedaPay</b>.
+      Paiement par Mobile Money ou carte bancaire, sécurisé par FedaPay. Vos produits apparaissent dans la boutique une fois l'abonnement actif.
+    </div>
+  </section>
+
+  <footer id="pied"></footer>
+
+  <!-- Fenêtre de paiement FedaPay -->
+  <div id="fenetre-paiement" style="display:none;position:fixed;inset:0;background:rgba(8,26,48,.75);z-index:100;align-items:center;justify-content:center;padding:1rem;">
+    <div class="formulaire" style="max-width:480px;width:100%;margin:0;position:relative;">
+      <button onclick="fermerPaiement()" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.4rem;color:var(--gris);">✕</button>
+      <h2>💳 Paiement FedaPay</h2>
+      <div id="paiement-plan" class="note-info"></div>
+      <div class="ligne-2">
+        <div class="champ"><label>Votre nom</label><input id="pay-nom" placeholder="Nom complet"></div>
+        <div class="champ"><label>Téléphone</label><input id="pay-tel" placeholder="+229 97 00 00 00"></div>
+      </div>
+      <div class="champ"><label>Email FedaPay</label><input id="pay-email" type="email" placeholder="votre@email.com"></div>
+      <button class="btn" style="width:100%;" onclick="lancerPaiement()">Continuer vers le paiement</button>
+      <div id="pay-message"></div>
+      <p style="font-size:.8rem;color:var(--gris);margin-top:.8rem;">Paiement sécurisé par FedaPay — Mobile Money, cartes bancaires. Vous serez redirigé vers la page de paiement.</p>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let filtre = "Tous";
+
+    function init_boutique() {
+      verifierRetourPaiement();
+      afficherPlans();
+      afficherFiltres();
+      afficherProduits();
+      afficherEspaceVendeur();
+    }
+
+    function afficherPlans() {
+      const db = chargerDB();
+      document.getElementById("grille-plans").innerHTML = db.planAbonnement.map(p => `
+        <div class="carte plan ${p.star ? "star" : ""}">
+          ${p.star ? '<div class="ruban">★ Populaire</div>' : ""}
+          <h3>${p.nom}</h3>
+          <div class="montant">${p.prix === 0 ? "Gratuit" : fmtPrix(p.prix)}</div>
+          <div style="color:var(--gris);font-size:.85rem;">${p.periode}</div>
+          <ul>${p.avantages.map(a => `<li>${a}</li>`).join("")}</ul>
+          <button class="btn petit" onclick="ouvrirPaiement('${p.nom}')">${p.prix === 0 ? "🎁 Activer l'essai gratuit" : "Payer avec FedaPay"}</button>
+        </div>`).join("");
+    }
+
+    function choisirPlan(plan) {
+      const u = utilisateurCourant();
+      if (!u) { alert("Connectez-vous ou créez d'abord un compte vendeur."); window.location.href = "connexion.html#inscription"; return; }
+      if (u.role !== "vendeur") { alert("Seuls les comptes vendeurs peuvent souscrire un abonnement."); return; }
+      souscrireAbonnement(u.id, plan);
+      alert("Abonnement « " + plan + " » souscrit avec succès ! 🎉");
+      afficherEspaceVendeur();
+    }
+
+    /* ---------- Paiement FedaPay ---------- */
+    let planChoisi = null;
+
+    function prixPlan(plan) {
+      const db = chargerDB();
+      const p = db.planAbonnement.find(x => x.nom === plan);
+      return p ? p.prix : 0;
+    }
+
+    function ouvrirPaiement(plan) {
+      const u = utilisateurCourant();
+      if (!u) { alert("Connectez-vous ou créez d'abord un compte vendeur."); window.location.href = "connexion.html#inscription"; return; }
+      /* Plan gratuit : activation immédiate sans paiement */
+      if (prixPlan(plan) === 0) {
+        souscrireAbonnement(u.id, plan);
+        alert("🎁 Essai gratuit de 30 jours activé ! Publiez vos produits dès maintenant.");
+        afficherEspaceVendeur();
+        document.getElementById("abonnements").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      planChoisi = plan;
+      document.getElementById("paiement-plan").innerHTML =
+        `Plan <b>${plan}</b> — <b>${fmtPrix(prixPlan(plan))}</b> / mois`;
+      document.getElementById("pay-nom").value = u ? u.nom : "";
+      document.getElementById("pay-email").value = u ? u.email : "";
+      document.getElementById("pay-message").innerHTML = "";
+      const f = document.getElementById("fenetre-paiement");
+      f.style.display = "flex";
+    }
+
+    function fermerPaiement() {
+      document.getElementById("fenetre-paiement").style.display = "none";
+    }
+
+    async function lancerPaiement() {
+      if (!planChoisi) return;
+      const nom = document.getElementById("pay-nom").value.trim();
+      const email = document.getElementById("pay-email").value.trim();
+      const tel = document.getElementById("pay-tel").value.trim();
+      if (!nom || !email) { alert("Indiquez votre nom et votre email."); return; }
+      const msg = document.getElementById("pay-message");
+      msg.innerHTML = '<div style="background:#fef3c7;color:#b45309;padding:.7rem 1rem;border-radius:10px;font-weight:600;">⏳ Connexion à FedaPay…</div>';
+      try {
+        const rep = await fetch("fedapay/create_transaction.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan: planChoisi, montant: prixPlan(planChoisi), nom, email, telephone: tel })
+        });
+        const donnees = await rep.json();
+        if (donnees.succes && donnees.url_paiement) {
+          souscrireAbonnement(utilisateurCourant().id, planChoisi);
+          msg.innerHTML = '<div class="alerte-ok">✅ Redirection vers FedaPay…</div>';
+          setTimeout(() => { window.location.href = donnees.url_paiement; }, 800);
+        } else {
+          msg.innerHTML = `<div style="background:#fee2e2;color:#b91c1c;padding:.7rem 1rem;border-radius:10px;font-size:.88rem;">❌ ${donnees.message}</div>
+            <p style="font-size:.8rem;color:var(--gris);margin-top:.6rem;">Le propriétaire doit mettre sa clé secrète FedaPay dans <code>fedapay/config.php</code>.</p>`;
+        }
+      } catch (e) {
+        msg.innerHTML = '<div style="background:#fee2e2;color:#b91c1c;padding:.7rem 1rem;border-radius:10px;font-size:.88rem;">❌ Impossible de joindre le serveur. Lancez XAMPP (Apache) et ouvrez le site via http://localhost/ebenezetrans/</div>';
+      }
+    }
+
+    function verifierRetourPaiement() {
+      if (window.location.search.indexOf("paiement=ok") !== -1) {
+        const u = utilisateurCourant();
+        if (u && u.role === "vendeur") {
+          const db = chargerDB();
+          const v = db.utilisateurs.find(x => x.id === u.id);
+          if (v && (!v.abonnement || v.abonnement.statut !== "actif")) {
+            v.abonnement = { plan: v.abonnement ? v.abonnement.plan : "Découverte", debut: dateDuJour(), statut: "actif" };
+            enregistrerDB(db);
+          }
+        }
+        alert("🎉 Paiement confirmé ! Votre abonnement est désormais actif.");
+        window.location.href = "boutique.html";
+      }
+    }
+
+    function produitsVisibles(db) {
+      return db.produits.filter(p => p.statut === "valide");
+    }
+
+    function afficherFiltres() {
+      const db = chargerDB();
+      const cats = ["Tous", ...new Set(produitsVisibles(db).map(p => p.categorie))];
+      document.getElementById("filtres-categorie").innerHTML = cats.map(c =>
+        `<button class="${c === filtre ? "actif" : ""}" onclick="filtrer('${c}')">${c}</button>`).join("");
+    }
+    function filtrer(c) { filtre = c; afficherFiltres(); afficherProduits(); }
+
+    function afficherProduits() {
+      const db = chargerDB();
+      let liste = produitsVisibles(db);
+      if (filtre !== "Tous") liste = liste.filter(p => p.categorie === filtre);
+      const g = document.getElementById("grille-produits");
+      if (!liste.length) { g.innerHTML = '<div class="vide">Aucun produit dans cette catégorie pour le moment.</div>'; return; }
+      g.innerHTML = liste.map(p => {
+        const v = db.utilisateurs.find(u => u.id === p.vendeurId);
+        const st = etatStock(p);
+        return `<div class="carte produit-carte">
+          <div class="produit-visuel">${p.visuel || "📦"}</div>
+          <div class="corps">
+            <div class="tag-categorie">${p.categorie}</div>
+            <h3>${echapper(p.nom)}</h3>
+            <div class="vendeur">Vendu par ${v ? echapper(v.nom) : "Vendeur EBENEZER"}</div>
+            <div class="prix">${fmtPrix(p.prix)}</div>
+            <p style="font-size:.9rem;">${echapper(p.description)}</p>
+            <div style="margin:.5rem 0;"><span class="badge ${st.classe}">${st.texte}</span></div>
+            ${p.stock === 0
+              ? '<button class="btn petit" style="margin-top:.4rem;opacity:.5;cursor:not-allowed;" disabled>Indisponible</button>'
+              : `<button class="btn petit" style="margin-top:.4rem;" onclick="commanderProduit('${echapper(p.nom)}', ${p.prix}, '${p.id}')">🛒 Commander</button>`}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    /* ---------- Gestion du stock (vendeur) ---------- */
+    function definirStockVendeur(id, valeur) {
+      const nouveau = definirStock(id, valeur);
+      if (nouveau === 0) alert("⚠️ Stock à zéro : le produit apparaît « En rupture » et ne peut plus être commandé.");
+      afficherEspaceVendeur();
+      afficherProduits();
+    }
+    function ajusterStockVendeur(id, delta) {
+      ajusterStock(id, delta);
+      afficherEspaceVendeur();
+      afficherProduits();
+    }
+
+    function commanderProduit(nom, prix, id) {
+      const u = utilisateurCourant();
+      sessionStorage.setItem("eb_commande_produit", JSON.stringify({ nom, prix, id }));
+      if (!u) { alert("Créez un compte client ou connectez-vous pour finaliser la commande."); }
+      window.location.href = "commande.html?produit=1";
+    }
+
+    function afficherEspaceVendeur() {
+      const u = utilisateurCourant();
+      const section = document.getElementById("vendeur");
+      if (!u || u.role !== "vendeur") return;
+      section.style.display = "";
+      const db = chargerDB();
+      const ab = u.abonnement;
+      document.getElementById("mes-produits").innerHTML = db.produits
+        .filter(p => p.vendeurId === u.id)
+        .map(p => {
+          const st = etatStock(p);
+          return `<tr>
+          <td><b>${echapper(p.nom)}</b></td>
+          <td>${p.categorie}</td>
+          <td>${fmtPrix(p.prix)}</td>
+          <td><span class="badge ${classeStatut(p.statut)}">${libelleStatut(p.statut)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.3rem;">
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStockVendeur('${p.id}', -1)">−</button>
+              <input type="number" min="0" value="${p.stock}" style="width:64px;padding:.3rem .4rem;text-align:center;"
+                     onchange="definirStockVendeur('${p.id}', this.value)" title="Modifier la quantité en stock">
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStockVendeur('${p.id}', 1)">+</button>
+            </div>
+            <small style="color:var(--gris);">${st.texte}</small>
+          </td>
+          <td>${p.date}</td>
+        </tr>`;
+        }).join("") || '<tr><td colspan="6" class="vide">Aucun produit publié pour l\'instant.</td></tr>';
+      const infos = ab
+        ? `Abonnement actuel : <span class="badge ${classeStatut(ab.statut)}">${ab.plan} — ${libelleStatut(ab.statut)}</span>${ab.fin ? " <small style='color:var(--gris);'>(valable jusqu'au " + ab.fin + ")</small>" : ""}`
+        : `Aucun abonnement actif — <a href="#abonnements" style="color:var(--orange);font-weight:700;">choisir un plan</a>`;
+      document.querySelector("#vendeur .titre-section p").innerHTML =
+        `${infos} &nbsp;•&nbsp; Les produits en « attente » sont vérifiés par le propriétaire avant publication.`;
+    }
+
+    function publierProduit() {
+      const u = utilisateurCourant();
+      if (!u || u.role !== "vendeur") { alert("Connectez-vous avec un compte vendeur."); return; }
+      const nom = document.getElementById("prod-nom").value.trim();
+      const prix = parseInt(document.getElementById("prod-prix").value, 10);
+      if (!nom || !prix) { alert("Veuillez indiquer le nom et le prix du produit."); return; }
+      ajouterProduit({
+        vendeurId: u.id, nom, prix,
+        stock: Math.max(0, parseInt(document.getElementById("prod-stock").value, 10) || 0),
+        categorie: document.getElementById("prod-categorie").value,
+        description: document.getElementById("prod-desc").value.trim(),
+        visuel: document.getElementById("prod-visuel").value.trim() || "📦"
+      });
+      document.getElementById("prod-message").innerHTML =
+        '<div class="alerte-ok">✅ Produit soumis ! Il sera visible après validation par le propriétaire.</div>';
+      document.getElementById("prod-nom").value = ""; document.getElementById("prod-prix").value = "";
+      document.getElementById("prod-desc").value = "";
+      document.getElementById("prod-stock").value = "10";
+      afficherEspaceVendeur();
+    }
+
+    initialiserPage("boutique.html");
+  </script>
+</body>
+</html>

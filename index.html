@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EBENEZER TRANS — Livraison, Boutique, Motos & GPS, Location</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index.html">
+  <header class="site" id="entete"></header>
+
+  <!-- ===== Slider style COMUBA ===== -->
+  <div class="slider" id="slider">
+    <div class="slide actif" style="background-image:url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=60');">
+      <div class="texte">
+        <span class="surtitre">Livraison express</span>
+        <h1>Vos colis livrés rapidement, partout en ville</h1>
+        <p>Moins de 2 heures en moyenne grâce à nos livreurs identifiés et équipés de traceurs GPS. Suivi de votre course en temps réel.</p>
+        <div class="actions">
+          <a href="commande.html" class="btn btn-jaune">📦 Commander une livraison</a>
+          <a href="a-propos.html" class="btn btn-transparent">En savoir plus</a>
+        </div>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=60');">
+      <div class="texte">
+        <span class="surtitre">Boutique en ligne</span>
+        <h2>Les produits de nos vendeurs partenaires, livrés chez vous</h2>
+        <p>Vous êtes vendeur ? Souscrivez un abonnement et publiez vos produits sur la boutique EBENEZER TRANS pour vendre davantage.</p>
+        <div class="actions">
+          <a href="boutique.html" class="btn btn-jaune">🛍️ Visiter la boutique</a>
+          <a href="boutique.html#abonnements" class="btn btn-transparent">Devenir vendeur</a>
+        </div>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1600&q=60');">
+      <div class="texte">
+        <span class="surtitre">Motos, Tricycles & Location</span>
+        <h2>Motos, tricycles, traceurs GPS et voitures de location</h2>
+        <p>Équipez-vous avec nos motos et tricycles EBENEZER, protégez vos véhicules avec nos GPS, ou louez une voiture pour vos déplacements et vos chantiers.</p>
+        <div class="actions">
+          <a href="motos.html" class="btn btn-jaune">🏍️ Voir les motos</a>
+          <a href="location.html" class="btn btn-transparent">Louer une voiture</a>
+        </div>
+      </div>
+    </div>
+    <div class="fleches-slider">
+      <button class="fleche gauche" onclick="bougerSlide(-1)" aria-label="Précédent">❮</button>
+      <button class="fleche droite" onclick="bougerSlide(1)" aria-label="Suivant">❯</button>
+    </div>
+    <div class="points-slider" id="points-slider"></div>
+  </div>
+
+  <!-- ===== Services ===== -->
+  <section>
+    <div class="titre-section">
+      <h2>Nos services</h2>
+      <p>Tout ce que ETS EBENEZER TRANS J.C fait pour vous, au même endroit</p>
+    </div>
+    <div class="grille grille-3">
+      <div class="carte">
+        <div class="icone">🛵</div>
+        <h3>Livraison express</h3>
+        <p>Colis, repas, documents : nos livreurs professionnels livrent votre commande en moins de 2 heures en ville, avec suivi en temps réel.</p>
+        <a href="commande.html" class="lire-plus">Commander →</a>
+      </div>
+      <div class="carte">
+        <div class="icone">🛍️</div>
+        <h3>Boutique en ligne</h3>
+        <p>Des vendeurs de confiance publient leurs produits sur notre plateforme. Commandez et faites-vous livrer à domicile.</p>
+        <a href="boutique.html" class="lire-plus">Visiter →</a>
+      </div>
+      <div class="carte">
+        <div class="icone">🏍️</div>
+        <h3>Vente de motos & tricycles</h3>
+        <p>Motos et tricycles robustes et économiques, garantis 6 mois, parfaits pour la ville, le transport de passagers ou de marchandises.</p>
+        <a href="motos.html" class="lire-plus">Découvrir →</a>
+      </div>
+      <div class="carte">
+        <div class="icone">📍</div>
+        <h3>Traceurs GPS</h3>
+        <p>Protégez vos véhicules avec nos GPS de suivi temps réel. Installation gratuite incluse.</p>
+        <a href="motos.html#gps" class="lire-plus">Découvrir →</a>
+      </div>
+      <div class="carte">
+        <div class="icone">🚗</div>
+        <h3>Location de voitures</h3>
+        <p>Berlines, SUV, pick-up et minibus disponibles à la journée ou à la semaine, avec ou sans chauffeur.</p>
+        <a href="location.html" class="lire-plus">Réserver →</a>
+      </div>
+      <div class="carte">
+        <div class="icone">💬</div>
+        <h3>Discussion directe</h3>
+        <p>Une question ? Écrivez directement au propriétaire depuis la page DISCUSSION, réponse rapide garantie.</p>
+        <a href="discussion.html" class="lire-plus">Discuter →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chiffres clés (style COMUBA) ===== -->
+  <div class="chiffres">
+    <div class="grille grille-4" id="grille-chiffres"></div>
+  </div>
+
+  <!-- ===== Comment ça marche ===== -->
+  <section>
+    <div class="titre-section">
+      <h2>Comment ça marche ?</h2>
+      <p>Commandez en 4 étapes simples</p>
+    </div>
+    <div class="etapes">
+      <div class="etape"><h3>Créez votre compte</h3><p>Inscription gratuite en 1 minute.</p></div>
+      <div class="etape"><h3>Passez commande</h3><p>Indiquez colis, adresses et horaires.</p></div>
+      <div class="etape"><h3>Un livreur est assigné</h3><p>Nos livreurs identifiés prennent la course.</p></div>
+      <div class="etape"><h3>Recevez votre colis</h3><p>Paiement à la livraison possible.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== Dernières nouvelles ===== -->
+  <section style="padding-top:0;">
+    <div class="titre-section">
+      <h2>Dernières nouvelles</h2>
+      <p>Les actualités de ETS EBENEZER TRANS J.C</p>
+    </div>
+    <div class="grille grille-3" id="grille-news"></div>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="nouvelles.html" class="btn contour">Voir toutes les nouvelles</a>
+    </div>
+  </section>
+
+  <!-- ===== Abonnement vendeurs ===== -->
+  <section style="padding-top:0;">
+    <div class="titre-section">
+      <h2>Vous êtes un vendeur ?</h2>
+      <p>Publiez vos produits sur la boutique EBENEZER TRANS et vendez plus</p>
+    </div>
+    <div class="grille grille-3" id="plans-accueil"></div>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="boutique.html#abonnements" class="btn">🚀 Devenir vendeur</a>
+    </div>
+  </section>
+
+  <div class="bandeau">
+    <h2>Prêt à expédier votre premier colis ?</h2>
+    <p>Commandez maintenant, un livreur EBENEZER TRANS est à votre service.</p>
+    <a href="commande.html" class="btn btn-jaune">Commander maintenant</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let slideActive = 0, minuteurSlide = null;
+
+    function init_index() {
+      const db = chargerDB();
+
+      /* Slider */
+      const slides = document.querySelectorAll(".slide");
+      document.getElementById("points-slider").innerHTML =
+        slides.map((_, i) => `<button onclick="allerSlide(${i})" class="${i === 0 ? "actif" : ""}" aria-label="Slide ${i+1}"></button>`).join("");
+      minuteurSlide = setInterval(() => bougerSlide(1), 6000);
+
+      /* Chiffres clés (compteurs animés) */
+      afficherChiffresAnimes("grille-chiffres", db.chiffres);
+
+      /* Nouvelles (3 dernières) */
+      document.getElementById("grille-news").innerHTML = db.actualites.slice(0, 3).map(n => `
+        <div class="carte carte-news">
+          <div class="visuel-news">${n.visuel}</div>
+          <div class="corps">
+            <span class="date-news">📅 ${n.date}</span>
+            <h3>${echapper(n.titre)}</h3>
+            <p>${echapper(n.texte)}</p>
+            <a href="nouvelles.html" class="lire-plus">Lire plus →</a>
+          </div>
+        </div>`).join("");
+
+      /* Plans abonnement */
+      document.getElementById("plans-accueil").innerHTML = db.planAbonnement.map(p => `
+        <div class="carte plan ${p.star ? "star" : ""}">
+          ${p.star ? '<div class="ruban">★ Populaire</div>' : ""}
+          <h3>${p.nom}</h3>
+          <div class="montant">${p.prix === 0 ? "Gratuit" : fmtPrix(p.prix)}</div>
+          <div style="color:var(--gris);font-size:.85rem;">${p.periode}</div>
+          <ul>${p.avantages.map(a => `<li>${a}</li>`).join("")}</ul>
+          <a href="connexion.html#inscription" class="btn petit">${p.prix === 0 ? "🎁 Essai gratuit" : "Choisir"}</a>
+        </div>`).join("");
+    }
+
+    function bougerSlide(sens) {
+      const slides = document.querySelectorAll(".slide");
+      slideActive = (slideActive + sens + slides.length) % slides.length;
+      afficherSlide();
+    }
+    function allerSlide(i) { slideActive = i; afficherSlide(); }
+    function afficherSlide() {
+      const slides = document.querySelectorAll(".slide");
+      const points = document.querySelectorAll("#points-slider button");
+      slides.forEach((s, i) => s.classList.toggle("actif", i === slideActive));
+      points.forEach((p, i) => p.classList.toggle("actif", i === slideActive));
+      clearInterval(minuteurSlide);
+      minuteurSlide = setInterval(() => bougerSlide(1), 6000);
+    }
+
+    initialiserPage("index.html");
+  </script>
+</body>
+</html>

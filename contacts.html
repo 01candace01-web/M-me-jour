@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts — ETS EBENEZER TRANS J.C</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="contacts.html">
+  <header class="site" id="entete"></header>
+
+  <div class="bandeau-page">
+    <h1>Nous contacter</h1>
+    <div class="fil">Accueil » Contacts</div>
+  </div>
+
+  <section>
+    <div class="titre-section">
+      <h2>Restons en contact</h2>
+      <p>Une question, une commande, un partenariat ? Nous sommes joignables</p>
+    </div>
+    <div class="grille grille-3">
+      <div class="carte carte-contact">
+        <div class="icone">📞</div>
+        <div>
+          <h3>Téléphone / WhatsApp</h3>
+          <p id="info-telephone"></p>
+        </div>
+      </div>
+      <div class="carte carte-contact">
+        <div class="icone">✉️</div>
+        <div>
+          <h3>Email</h3>
+          <p id="info-email"></p>
+        </div>
+      </div>
+      <div class="carte carte-contact">
+        <div class="icone">🕘</div>
+        <div>
+          <h3>Horaires d'ouverture</h3>
+          <p id="info-horaires"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="grille grille-3">
+      <div class="carte">
+        <div class="icone">🏢</div>
+        <h3>Notre siège</h3>
+        <p>Rendez-nous visite pour vos commandes, l'achat de motos & GPS ou la location de voitures. Un accueil vous est réservé du lundi au samedi.</p>
+      </div>
+      <div class="carte">
+        <div class="icone"><img src="images/facebook.svg" alt="Facebook" style="width:30px;height:30px;border-radius:50%;"></div>
+        <h3>Facebook</h3>
+        <p>Suivez nos actualités et promotions sur notre page Facebook officielle.</p>
+        <a href="#" id="lien-facebook" target="_blank" rel="noopener" class="btn petit" style="margin-top:.7rem;">Ouvrir Facebook</a>
+      </div>
+      <div class="carte">
+        <div class="icone"><img src="images/tiktok.svg" alt="TikTok" style="width:30px;height:30px;border-radius:50%;"></div>
+        <h3>TikTok</h3>
+        <p>Découvrez nos vidéos : livraisons, motos disponibles et coulisses de l'entreprise.</p>
+        <a href="#" id="lien-tiktok" target="_blank" rel="noopener" class="btn petit" style="margin-top:.7rem;">Ouvrir TikTok</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="titre-section">
+      <h2>Heures de service</h2>
+      <p>Livraison et accueil au siège</p>
+    </div>
+    <div class="tableau-wrap"><table class="tableau-horaires">
+      <thead><tr><th>Jour</th><th>Horaires</th></tr></thead>
+      <tbody>
+        <tr><td>Lundi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Mardi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Mercredi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Jeudi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Vendredi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Samedi</td><td>7h30 – 18h00</td></tr>
+        <tr><td>Dimanche</td><td>Fermé (urgences par WhatsApp)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="carte" style="padding-top:0;">
+    <div class="titre-section">
+      <h2>📍 Nous situer</h2>
+      <p>Retrouvez le siège de ETS EBENEZER TRANS J.C sur Google Maps</p>
+    </div>
+    <div style="border-radius:var(--rayon);overflow:hidden;box-shadow:var(--ombre);max-width:960px;margin:auto;">
+      <iframe id="carte-google" width="100%" height="400" style="border:0;display:block;" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+              title="Localisation de l'entreprise sur Google Maps"></iframe>
+    </div>
+    <p style="text-align:center;margin-top:1rem;">
+      <a id="lien-maps" href="#" target="_blank" rel="noopener" class="btn contour petit">🗺️ Ouvrir dans Google Maps →</a>
+    </p>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="bandeau" style="border-radius:var(--rayon);padding:2.6rem 1.2rem;">
+      <h2>La façon la plus rapide de nous joindre</h2>
+      <p>Ouvrez une discussion directe avec le propriétaire depuis la page DISCUSSION.</p>
+      <a href="discussion.html" class="btn btn-jaune">💬 Ouvrir la Discussion</a>
+    </div>
+  </section>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_contacts() {
+      document.getElementById("info-telephone").innerHTML = `<b>${TELEPHONE}</b>`;
+      document.getElementById("info-email").innerHTML = `<b>${EMAIL_CONTACT}</b>`;
+      document.getElementById("info-horaires").innerHTML = `<b>${HORAIRES}</b>`;
+      document.getElementById("lien-facebook").href = LIEN_FACEBOOK;
+      document.getElementById("lien-tiktok").href = LIEN_TIKTOK;
+      document.getElementById("carte-google").src = CARTE_GOOGLE_MAPS;
+      document.getElementById("lien-maps").href = LIEN_MAPS;
+    }
+    initialiserPage("contacts.html");
+  </script>
+</body>
+</html>

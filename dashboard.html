@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard.html">
+  <header class="site" id="entete"></header>
+
+  <section id="zone-admin" style="display:none;">
+    <div class="titre-section">
+      <h2>👑 Tableau de bord du propriétaire</h2>
+      <p>Vue complète de l'activité EBENEZER TRANS</p>
+    </div>
+
+    <div class="stats" id="stats-admin"></div>
+
+    <div class="onglets">
+      <button class="actif" onclick="ongletAdmin('commandes', this)">📦 Commandes</button>
+      <button onclick="ongletAdmin('produits', this)">🛍️ Produits à valider</button>
+      <button onclick="ongletAdmin('abonnements', this)">💳 Abonnements vendeurs</button>
+      <button onclick="ongletAdmin('livreurs', this)">🛵 Livreurs</button>
+      <button onclick="ongletAdmin('clients', this)">👥 Clients & messages</button>
+    </div>
+
+    <div id="tab-commandes">
+      <div class="tableau-wrap"><table>
+        <thead><tr><th>N°</th><th>Type</th><th>Client</th><th>Détails</th><th>Montant</th><th>Statut</th><th>Livreur</th><th>Action</th></tr></thead>
+        <tbody id="tbl-commandes"></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-produits" style="display:none;">
+      <div class="tableau-wrap"><table>
+        <thead><tr><th>Produit</th><th>Vendeur</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="tbl-produits"></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-abonnements" style="display:none;">
+      <div class="tableau-wrap"><table>
+        <thead><tr><th>Vendeur</th><th>Email</th><th>Plan</th><th>Début</th><th>Statut</th></tr></thead>
+        <tbody id="tbl-abonnements"></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-livreurs" style="display:none;">
+      <div class="note-info">🛵 Chaque livreur possède ses propres identifiants (email + mot de passe) et se connecte pour voir ses courses. Ajoutez un livreur ci-dessous :</div>
+      <div class="formulaire" style="max-width:640px;margin-bottom:1.6rem;">
+        <div class="ligne-2">
+          <div class="champ"><label>Nom du livreur</label><input id="liv-nom" placeholder="Nom complet"></div>
+          <div class="champ"><label>Identifiant (ex : LIV-003)</label><input id="liv-id" placeholder="LIV-003"></div>
+        </div>
+        <div class="ligne-2">
+          <div class="champ"><label>Email</label><input id="liv-email" type="email" placeholder="livreur3@ebenezetrans.com"></div>
+          <div class="champ"><label>Mot de passe</label><input id="liv-pass" placeholder="Mot de passe"></div>
+        </div>
+        <button class="btn" onclick="ajouterLivreur()">➕ Créer le compte livreur</button>
+        <div id="liv-message"></div>
+      </div>
+      <div class="tableau-wrap"><table>
+        <thead><tr><th>Identifiant</th><th>Nom</th><th>Email</th><th>Courses assignées</th><th>Terminées</th></tr></thead>
+        <tbody id="tbl-livreurs"></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-clients" style="display:none;">
+      <div class="tableau-wrap"><table>
+        <thead><tr><th>Client</th><th>Email</th><th>Téléphone</th><th>Commandes</th><th>Discussion</th></tr></thead>
+        <tbody id="tbl-clients"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="zone-livreur" style="display:none;">
+    <div class="titre-section">
+      <h2>🛵 Espace livreur</h2>
+      <p id="livreur-bonjour"></p>
+    </div>
+    <div class="stats" id="stats-livreur"></div>
+    <div class="tableau-wrap"><table>
+      <thead><tr><th>N°</th><th>Client</th><th>Téléphone</th><th>Détails</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody id="tbl-courses-livreur"></tbody>
+    </table></div>
+  </section>
+
+  <section id="zone-client" style="display:none;">
+    <div class="titre-section">
+      <h2>👤 Mon espace client</h2>
+      <p>Suivez vos commandes et vos discussions</p>
+    </div>
+    <div class="tableau-wrap"><table>
+      <thead><tr><th>N°</th><th>Type</th><th>Détails</th><th>Montant</th><th>Statut</th><th>Livreur</th><th>Date</th></tr></thead>
+      <tbody id="tbl-commandes-client"></tbody>
+    </table></div>
+    <div style="text-align:center;margin-top:1.6rem;">
+      <a href="commande.html" class="btn">📦 Nouvelle commande</a>
+      <a href="discussion.html" class="btn contour" style="margin-left:.5rem;">💬 Discuter avec le propriétaire</a>
+    </div>
+  </section>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_dashboard() {
+      const u = protegerPage(["admin", "livreur", "client"]);
+      if (!u) return;
+      if (u.role === "admin") { document.getElementById("zone-admin").style.display = ""; rafraichirAdmin(); }
+      else if (u.role === "livreur") { document.getElementById("zone-livreur").style.display = ""; rafraichirLivreur(u); }
+      else { document.getElementById("zone-client").style.display = ""; rafraichirClient(u); }
+    }
+
+    /* ============ ADMIN (propriétaire) ============ */
+    function rafraichirAdmin() {
+      const db = chargerDB();
+      const recettes = db.commandes.filter(c => c.statut === "livree").reduce((s, c) => s + c.montant, 0);
+      document.getElementById("stats-admin").innerHTML = `
+        <div class="stat"><div class="valeur">${db.commandes.length}</div><div class="libelle">Commandes totales</div></div>
+        <div class="stat"><div class="valeur">${db.commandes.filter(c => c.statut === "nouveau").length}</div><div class="libelle">Nouvelles commandes</div></div>
+        <div class="stat"><div class="valeur">${db.produits.filter(p => p.statut === "valide").length}</div><div class="libelle">Produits en boutique</div></div>
+        <div class="stat"><div class="valeur">${db.produits.filter(p => p.statut === "valide" && (parseInt(p.stock, 10) || 0) === 0).length}</div><div class="libelle">Produits en rupture</div></div>
+        <div class="stat"><div class="valeur">${db.produits.filter(p => p.statut === "valide" && (parseInt(p.stock, 10) || 0) > 0 && (parseInt(p.stock, 10) || 0) <= 5).length}</div><div class="libelle">Stocks faibles (≤ 5)</div></div>
+        <div class="stat"><div class="valeur">${db.utilisateurs.filter(u => u.role === "vendeur").length}</div><div class="libelle">Vendeurs inscrits</div></div>
+        <div class="stat"><div class="valeur">${db.utilisateurs.filter(u => u.role === "livreur").length}</div><div class="libelle">Livreurs</div></div>
+        <div class="stat"><div class="valeur">${fmtPrix(recettes)}</div><div class="libelle">Recettes livrées</div></div>`;
+      afficherCommandesAdmin(db);
+      afficherProduitsAdmin(db);
+      afficherAbonnementsAdmin(db);
+      afficherLivreursAdmin(db);
+      afficherClientsAdmin(db);
+    }
+
+    function ongletAdmin(nom, btn) {
+      ["commandes", "produits", "abonnements", "livreurs", "clients"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = t === nom ? "" : "none";
+      });
+      document.querySelectorAll("#zone-admin .onglets button").forEach(b => b.classList.remove("actif"));
+      btn.classList.add("actif");
+    }
+
+    function afficherCommandesAdmin(db) {
+      document.getElementById("tbl-commandes").innerHTML = db.commandes.slice().reverse().map(c => {
+        const liv = c.livreurId ? db.utilisateurs.find(u => u.id === c.livreurId) : null;
+        const options = db.utilisateurs.filter(u => u.role === "livreur")
+          .map(u => `<option value="${u.id}" ${c.livreurId === u.id ? "selected" : ""}>${echapper((u.identifiant ? u.identifiant + " · " : "") + u.nom)}</option>`).join("");
+        return `<tr>
+          <td><b>${c.id.slice(0, 8)}</b></td>
+          <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚘 Achat voiture" : "🚗 Location"}</td>
+          <td>${echapper(c.clientNom)}<br><small style="color:var(--gris);">${echapper(c.telephone)}</small></td>
+          <td style="max-width:280px;">${echapper(c.details)}</td>
+          <td><b>${fmtPrix(c.montant)}</b></td>
+          <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>
+          <td>
+            <select onchange="assignerLivreur('${c.id}', this.value)" style="min-width:130px;padding:.35rem;">
+              <option value="">— Assigner —</option>${options}
+            </select>
+          </td>
+          <td>
+            ${c.statut !== "livree" ? `<button class="btn vert petit" onclick="changerStatutCommande('${c.id}','livree');rafraichirAdmin();">✔ Livrée</button>` : "—"}
+          </td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="8" class="vide">Aucune commande pour le moment.</td></tr>';
+    }
+
+    function afficherProduitsAdmin(db) {
+      document.getElementById("tbl-produits").innerHTML = db.produits.slice().reverse().map(p => {
+        const v = db.utilisateurs.find(u => u.id === p.vendeurId);
+        const st = etatStock(p);
+        return `<tr>
+          <td>${p.visuel || "📦"} <b>${echapper(p.nom)}</b></td>
+          <td>${v ? echapper(v.nom) : "—"}</td>
+          <td>${p.categorie}</td>
+          <td>${fmtPrix(p.prix)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.3rem;">
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStock('${p.id}', -1);rafraichirAdmin();">−</button>
+              <input type="number" min="0" value="${p.stock === undefined ? 10 : p.stock}" style="width:64px;padding:.3rem .4rem;text-align:center;"
+                     onchange="definirStock('${p.id}', this.value);rafraichirAdmin();">
+              <button class="btn petit" style="padding:.15rem .5rem;" onclick="ajusterStock('${p.id}', 1);rafraichirAdmin();">+</button>
+            </div>
+            <small style="color:var(--gris);">${st.texte}</small>
+          </td>
+          <td><span class="badge ${classeStatut(p.statut)}">${libelleStatut(p.statut)}</span></td>
+          <td>
+            ${p.statut !== "valide" ? `<button class="btn vert petit" onclick="validerProduit('${p.id}','valide')">✔ Valider</button>` : ""}
+            ${p.statut !== "refuse" ? `<button class="btn rouge petit" onclick="validerProduit('${p.id}','refuse')">✖ Refuser</button>` : ""}
+          </td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="7" class="vide">Aucun produit soumis.</td></tr>';
+    }
+    function validerProduit(id, statut) { changerStatutProduit(id, statut); rafraichirAdmin(); }
+
+    function afficherAbonnementsAdmin(db) {
+      document.getElementById("tbl-abonnements").innerHTML = db.utilisateurs
+        .filter(u => u.role === "vendeur")
+        .map(u => `<tr>
+          <td><b>${echapper(u.nom)}</b></td>
+          <td>${echapper(u.email)}</td>
+          <td>${u.abonnement ? u.abonnement.plan : "—"}</td>
+          <td>${u.abonnement ? u.abonnement.debut + (u.abonnement.fin ? " → " + u.abonnement.fin : "") : "—"}</td>
+          <td>${u.abonnement ? `<span class="badge ${classeStatut(u.abonnement.statut)}">${libelleStatut(u.abonnement.statut)}</span>` : '<span class="badge expire">Sans abonnement</span>'}</td>
+        </tr>`).join("") || '<tr><td colspan="5" class="vide">Aucun vendeur inscrit.</td></tr>';
+    }
+
+    function afficherLivreursAdmin(db) {
+      document.getElementById("tbl-livreurs").innerHTML = db.utilisateurs
+        .filter(u => u.role === "livreur")
+        .map(u => {
+          const courses = db.commandes.filter(c => c.livreurId === u.id);
+          return `<tr>
+            <td><b>${echapper(u.identifiant || "—")}</b></td>
+            <td>${echapper(u.nom)}</td>
+            <td>${echapper(u.email)}</td>
+            <td>${courses.length}</td>
+            <td>${courses.filter(c => c.statut === "livree").length}</td>
+          </tr>`;
+        }).join("");
+    }
+
+    function ajouterLivreur() {
+      const nom = document.getElementById("liv-nom").value.trim();
+      const identifiant = document.getElementById("liv-id").value.trim();
+      const email = document.getElementById("liv-email").value.trim();
+      const pass = document.getElementById("liv-pass").value;
+      if (!nom || !identifiant || !email || !pass) { alert("Remplissez tous les champs du livreur."); return; }
+      const db = chargerDB();
+      if (db.utilisateurs.some(u => u.email.toLowerCase() === email.toLowerCase())) { alert("Cet email existe déjà."); return; }
+      db.utilisateurs.push({ id: nouvelId("u"), role: "livreur", nom, email, motDePasse: pass, telephone: "", identifiant, abonnement: null });
+      enregistrerDB(db);
+      document.getElementById("liv-message").innerHTML = '<div class="alerte-ok">✅ Livreur créé ! Il peut se connecter avec ses identifiants.</div>';
+      document.getElementById("liv-nom").value = ""; document.getElementById("liv-id").value = "";
+      document.getElementById("liv-email").value = ""; document.getElementById("liv-pass").value = "";
+      rafraichirAdmin();
+    }
+
+    function afficherClientsAdmin(db) {
+      document.getElementById("tbl-clients").innerHTML = db.utilisateurs
+        .filter(u => u.role === "client")
+        .map(u => {
+          const nbCmd = db.commandes.filter(c => c.clientId === u.id).length;
+          const nbMsg = db.messages.filter(m => m.clientId === u.id && m.de === "client").length;
+          return `<tr>
+            <td><b>${echapper(u.nom)}</b></td>
+            <td>${echapper(u.email)}</td>
+            <td>${echapper(u.telephone || "—")}</td>
+            <td>${nbCmd}</td>
+            <td>${nbMsg} message(s) — <a href="discussion.html" style="color:var(--orange);font-weight:700;">ouvrir</a></td>
+          </tr>`;
+        }).join("") || '<tr><td colspan="5" class="vide">Aucun client inscrit.</td></tr>';
+    }
+
+    /* ============ LIVREUR ============ */
+    function rafraichirLivreur(u) {
+      const db = chargerDB();
+      document.getElementById("livreur-bonjour").textContent =
+        `Bienvenue ${u.nom} (${u.identifiant || "livreur"}) — voici vos courses assignées`;
+      const courses = db.commandes.filter(c => c.livreurId === u.id);
+      document.getElementById("stats-livreur").innerHTML = `
+        <div class="stat"><div class="valeur">${courses.filter(c => c.statut === "nouveau" || c.statut === "en_cours").length}</div><div class="libelle">Courses à livrer</div></div>
+        <div class="stat"><div class="valeur">${courses.filter(c => c.statut === "livree").length}</div><div class="libelle">Courses terminées</div></div>
+        <div class="stat"><div class="valeur">${db.commandes.filter(c => c.statut === "nouveau" && !c.livreurId).length}</div><div class="libelle">Nouvelles courses disponibles</div></div>`;
+      const dispo = db.commandes.filter(c => c.statut === "nouveau" && !c.livreurId);
+      document.getElementById("tbl-courses-livreur").innerHTML = courses.concat(dispo).map(c => {
+        const estMienne = c.livreurId === u.id;
+        return `<tr>
+          <td><b>${c.id.slice(0, 8)}</b></td>
+          <td>${echapper(c.clientNom)}<br><small style="color:var(--gris);">${echapper(c.telephone)}</small></td>
+          <td>${echapper(c.telephone)}</td>
+          <td style="max-width:280px;">${echapper(c.details)}</td>
+          <td><b>${fmtPrix(c.montant)}</b></td>
+          <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>
+          <td>
+            ${estMienne
+              ? (c.statut !== "livree" ? `<button class="btn vert petit" onclick="changerStatutCommande('${c.id}','livree');location.reload();">✔ Marquer livrée</button>` : "Terminée ✅")
+              : `<button class="btn petit" onclick="assignerLivreur('${c.id}','${u.id}');location.reload();">Prendre la course</button>`}
+          </td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="7" class="vide">Aucune course pour le moment.</td></tr>';
+    }
+
+    /* ============ CLIENT ============ */
+    function rafraichirClient(u) {
+      const db = chargerDB();
+      document.getElementById("tbl-commandes-client").innerHTML = db.commandes
+        .filter(c => c.clientId === u.id).slice().reverse()
+        .map(c => {
+          const liv = c.livreurId ? db.utilisateurs.find(x => x.id === c.livreurId) : null;
+          return `<tr>
+            <td><b>${c.id.slice(0, 8)}</b></td>
+            <td>${c.type === "livraison" ? "🛵 Livraison" : c.type === "produit" ? "🛍️ Produit" : c.type === "achat" ? "🚘 Achat voiture" : "🚗 Location"}</td>
+            <td style="max-width:260px;">${echapper(c.details)}</td>
+            <td><b>${fmtPrix(c.montant)}</b></td>
+            <td><span class="badge ${classeStatut(c.statut)}">${libelleStatut(c.statut)}</span></td>
+            <td>${liv ? "<b>" + echapper(liv.identifiant || "—") + "</b> — " + echapper(liv.nom) : "En attente"}</td>
+            <td>${c.date}</td>
+          </tr>`;
+        }).join("") || '<tr><td colspan="7" class="vide">Aucune commande. <a href="commande.html" style="color:var(--orange);font-weight:700;">Passez-en une !</a></td></tr>';
+    }
+
+    initialiserPage("dashboard.html");
+  </script>
+</body>
+</html>

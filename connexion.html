@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion / Inscription — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="connexion.html">
+  <header class="site" id="entete"></header>
+
+  <section>
+    <div class="titre-section">
+      <h2>🔐 Connexion</h2>
+      <p>Client, Vendeur, Livreur ou Propriétaire — chaque espace a ses accès</p>
+    </div>
+
+    <div class="onglets" style="justify-content:center;">
+      <button id="ong-connexion" class="actif" onclick="basculer('connexion')">Connexion</button>
+      <button id="ong-inscription" onclick="basculer('inscription')">S'inscrire</button>
+    </div>
+
+    <div class="formulaire" id="form-connexion">
+      <h2>Se connecter</h2>
+      <div class="champ"><label>Email</label><input id="log-email" type="email" placeholder="votre@email.com"></div>
+      <div class="champ"><label>Mot de passe</label><input id="log-pass" type="password" placeholder="••••••••"></div>
+      <button class="btn" style="width:100%;" onclick="seConnecter()">Connexion</button>
+      <div id="log-message"></div>
+    </div>
+
+    <div class="formulaire" id="form-inscription" style="display:none;">
+      <h2>Créer un compte</h2>
+      <div class="champ"><label>Je suis…</label>
+        <select id="ins-role">
+          <option value="client">Client (je commande des livraisons)</option>
+          <option value="vendeur">Vendeur (je publie mes produits)</option>
+        </select>
+      </div>
+      <div class="ligne-2">
+        <div class="champ"><label>Nom complet</label><input id="ins-nom" placeholder="Nom et prénom"></div>
+        <div class="champ"><label>Téléphone</label><input id="ins-tel" placeholder="+229 …"></div>
+      </div>
+      <div class="ligne-2">
+        <div class="champ"><label>Email</label><input id="ins-email" type="email" placeholder="votre@email.com"></div>
+        <div class="champ"><label>Mot de passe</label><input id="ins-pass" type="password" placeholder="Choisissez un mot de passe"></div>
+      </div>
+      <button class="btn" style="width:100%;" onclick="sInscrire()">Créer mon compte</button>
+      <div id="ins-message"></div>
+    </div>
+
+  </section>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function basculer(onglet) {
+      document.getElementById("form-connexion").style.display = onglet === "connexion" ? "" : "none";
+      document.getElementById("form-inscription").style.display = onglet === "inscription" ? "" : "none";
+      document.getElementById("ong-connexion").classList.toggle("actif", onglet === "connexion");
+      document.getElementById("ong-inscription").classList.toggle("actif", onglet === "inscription");
+    }
+
+    function rediriger(u) {
+      window.location.href = u.role === "admin" ? "dashboard.html" : u.role === "livreur" ? "dashboard.html#livreur" : "dashboard.html#compte";
+    }
+
+    function seConnecter() {
+      const email = document.getElementById("log-email").value;
+      const pass = document.getElementById("log-pass").value;
+      if (!email || !pass) { alert("Entrez votre email et votre mot de passe."); return; }
+      const u = connecter(email, pass);
+      if (!u) {
+        document.getElementById("log-message").innerHTML =
+          '<div style="background:#fee2e2;color:#b91c1c;padding:.7rem 1rem;border-radius:10px;margin-top:1rem;font-weight:600;">❌ Email ou mot de passe incorrect.</div>';
+        return;
+      }
+      rediriger(u);
+    }
+
+    function sInscrire() {
+      const donnees = {
+        role: document.getElementById("ins-role").value,
+        nom: document.getElementById("ins-nom").value.trim(),
+        telephone: document.getElementById("ins-tel").value.trim(),
+        email: document.getElementById("ins-email").value.trim(),
+        motDePasse: document.getElementById("ins-pass").value
+      };
+      if (!donnees.nom || !donnees.email || !donnees.motDePasse) { alert("Remplissez le nom, l'email et le mot de passe."); return; }
+      const res = inscrire(donnees);
+      if (res.erreur) {
+        document.getElementById("ins-message").innerHTML =
+          `<div style="background:#fee2e2;color:#b91c1c;padding:.7rem 1rem;border-radius:10px;margin-top:1rem;font-weight:600;">❌ ${res.erreur}</div>`;
+        return;
+      }
+      rediriger(res.utilisateur);
+    }
+
+    function init_connexion() {
+      if (window.location.hash === "#inscription") basculer("inscription");
+    }
+    initialiserPage("connexion.html");
+  </script>
+</body>
+</html>

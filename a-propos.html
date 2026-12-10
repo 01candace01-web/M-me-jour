@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>À propos — ETS EBENEZER TRANS J.C</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="a-propos.html">
+  <header class="site" id="entete"></header>
+
+  <div class="bandeau-page">
+    <h1>À propos de nous</h1>
+    <div class="fil">Accueil » À propos</div>
+  </div>
+
+  <section>
+    <div class="titre-section">
+      <h2>Qui sommes-nous ?</h2>
+      <p>ETS EBENEZER TRANS J.C — votre partenaire de confiance</p>
+    </div>
+    <div class="grille grille-3">
+      <div class="carte">
+        <div class="icone">🎯</div>
+        <h3>Notre mission</h3>
+        <p>Faciliter la vie des particuliers et des commerçants grâce à des services de livraison rapides et fiables, une boutique en ligne accessible et des solutions de mobilité (motos, GPS, location de voitures) à la portée de tous.</p>
+      </div>
+      <div class="carte">
+        <div class="icone">👁️</div>
+        <h3>Notre vision</h3>
+        <p>Devenir l'entreprise de référence pour la livraison et le transport urbain, reconnue pour sa ponctualité, sa confiance et son accompagnement des petits vendeurs vers le commerce en ligne.</p>
+      </div>
+      <div class="carte">
+        <div class="icone">🤝</div>
+        <h3>Nos valeurs</h3>
+        <p><b>Confiance</b> : chaque livreur est identifié et traçable.<br>
+           <b>Ponctualité</b> : vos colis livrés en moins de 2 heures.<br>
+           <b>Proximité</b> : une discussion directe avec le propriétaire.<br>
+           <b>Intégrité</b> : des prix clairs, sans surprise.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="chiffres">
+    <div class="grille grille-4" id="grille-chiffres"></div>
+  </div>
+
+  <section>
+    <div class="titre-section">
+      <h2>Notre histoire</h2>
+      <p>D'un service de livraison à une plateforme complète</p>
+    </div>
+    <div class="etapes">
+      <div class="etape"><h3>Le début</h3><p>ETS EBENEZER TRANS J.C démarre avec quelques motos et une promesse : livrer vite et bien.</p></div>
+      <div class="etape"><h3>La croissance</h3><p>L'équipe de livreurs s'agrandit, chaque livreur reçoit ses identifiants et un traceur GPS.</p></div>
+      <div class="etape"><h3>La plateforme</h3><p>Lancement du site : commande en ligne, boutique des vendeurs et abonnements.</p></div>
+      <div class="etape"><h3>Aujourd'hui</h3><p>Livraison, boutique, vente de motos & GPS, location de voitures : tout au même endroit.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== Vidéos de promotion ===== -->
+  <section id="videos" style="padding-top:0;">
+    <div class="titre-section">
+      <h2>🎬 Nos vidéos de promotion</h2>
+      <p>Découvrez l'entreprise en images — cliquez sur une vidéo pour la regarder</p>
+    </div>
+    <div class="grille grille-3" id="grille-videos"></div>
+    <div class="note-info" style="max-width:760px;margin:2rem auto 0;">
+      🎥 <b>Pour ajouter vos vraies vidéos :</b> ouvrez <code>js/store.js</code> (section <code>promosVideos</code>).
+      Collez le lien d'une vidéo YouTube de l'entreprise, <b>ou</b> déposez un fichier vidéo dans un dossier
+      <code>videos/</code> et indiquez son chemin (ex : <code>fichier: "videos/promo-livraison.mp4"</code>).
+    </div>
+  </section>
+
+  <!-- Lecteur vidéo en popup -->
+  <div class="fenetre-video" id="fenetre-video" onclick="if(event.target===this)fermerVideo();">
+    <div class="cadre">
+      <button class="fermer" onclick="fermerVideo()" aria-label="Fermer">✕</button>
+      <div class="ratio-video" id="cadre-video"></div>
+    </div>
+  </div>
+
+  <div class="bandeau">
+    <h2>Envie de travailler avec nous ?</h2>
+    <p>Vendeurs, livreurs ou clients : la porte est grande ouverte.</p>
+    <a href="contacts.html" class="btn btn-jaune">Nous contacter</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_a_propos() {
+      const db = chargerDB();
+      afficherChiffresAnimes("grille-chiffres", db.chiffres);
+      afficherVideos(db.promosVideos || []);
+    }
+
+    /* ---------- Vidéos de promotion ---------- */
+    function idYoutube(url) {
+      const t = String(url || "").trim();
+      const m = t.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+      if (m) return m[1];
+      return /^[\w-]{11}$/.test(t) ? t : null;
+    }
+
+    function afficherVideos(videos) {
+      document.getElementById("grille-videos").innerHTML = videos.map(v => {
+        const yt = idYoutube(v.youtube);
+        const miniature = v.miniature
+          ? `<img src="${v.miniature}" alt="${echapper(v.titre)}">`
+          : yt
+            ? `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${echapper(v.titre)}">`
+            : `<video src="${v.fichier || ""}" preload="metadata" muted></video>`;
+        return `<div class="carte carte-video" onclick="lireVideo('${v.id}')">
+          <div class="miniature">${miniature}<div class="bouton-lecture">▶</div></div>
+          <div class="corps-video">
+            <h3>${echapper(v.titre)}</h3>
+            <p>${echapper(v.description || "")}</p>
+          </div>
+        </div>`;
+      }).join("") || '<div class="vide">Aucune vidéo pour le moment.</div>';
+    }
+
+    function lireVideo(id) {
+      const db = chargerDB();
+      const v = (db.promosVideos || []).find(x => x.id === id);
+      if (!v) return;
+      const yt = idYoutube(v.youtube);
+      document.getElementById("cadre-video").innerHTML = yt
+        ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0" title="${echapper(v.titre)}"
+             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+        : `<video src="${v.fichier || ""}" controls autoplay></video>`;
+      document.getElementById("fenetre-video").classList.add("ouverte");
+    }
+
+    function fermerVideo() {
+      document.getElementById("cadre-video").innerHTML = ""; /* stoppe la lecture */
+      document.getElementById("fenetre-video").classList.remove("ouverte");
+    }
+
+    /* Fermer la vidéo avec la touche Échap */
+    document.addEventListener("keydown", e => { if (e.key === "Escape") fermerVideo(); });
+    initialiserPage("a-propos.html");
+  </script>
+</body>
+</html>

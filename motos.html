@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vente de Motos, Tricycles & GPS — EBENEZER TRANS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="motos.html">
+  <header class="site" id="entete"></header>
+
+  <section>
+    <div class="titre-section">
+      <h2>🏍️ Vente de motos</h2>
+      <p>Motos EBENEZER garanties 6 mois — essayez avant d'acheter</p>
+    </div>
+    <div class="grille grille-3" id="grille-motos"></div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="titre-section">
+      <h2>🛺 Vente de tricycles</h2>
+      <p>Passagers ou marchandises — robustes et économiques, garantie 6 mois</p>
+    </div>
+    <div class="grille grille-3" id="grille-tricycles"></div>
+  </section>
+
+  <section id="gps">
+    <div class="titre-section">
+      <h2>📍 Traceurs GPS</h2>
+      <p>Suivez vos véhicules en temps réel — installation gratuite</p>
+    </div>
+    <div class="grille grille-3" id="grille-gps"></div>
+  </section>
+
+  <div class="bandeau">
+    <h2>Intéressé par une moto, un tricycle ou un GPS ?</h2>
+    <p>Écrivez-nous sur la page Discussion ou passez au siège pour un essai gratuit.</p>
+    <a href="discussion.html" class="btn" style="background:#fff;color:var(--orange);">💬 Nous écrire</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_motos() {
+      const db = chargerDB();
+      document.getElementById("grille-motos").innerHTML = db.motos.map(m => `
+        <div class="carte">
+          <div class="produit-visuel" style="height:130px;">${m.visuel}</div>
+          <h3>${m.nom}</h3>
+          <div class="tag-categorie">Cylindrée : ${m.cylindree}</div>
+          <div class="prix">${fmtPrix(m.prix)}</div>
+          <p style="font-size:.9rem;">${m.description}</p>
+          <a href="discussion.html" class="btn petit" style="margin-top:.9rem;">Demander un essai</a>
+        </div>`).join("");
+      document.getElementById("grille-tricycles").innerHTML = (db.tricycles || []).map(t => `
+        <div class="carte">
+          <div class="produit-visuel" style="height:130px;">${t.visuel}</div>
+          <h3>${t.nom}</h3>
+          <div class="prix">${fmtPrix(t.prix)}</div>
+          <p style="font-size:.9rem;">${t.description}</p>
+          <a href="discussion.html" class="btn petit" style="margin-top:.9rem;">Demander un essai</a>
+        </div>`).join("");
+      document.getElementById("grille-gps").innerHTML = db.gps.map(g => `
+        <div class="carte">
+          <div class="produit-visuel" style="height:130px;">${g.visuel}</div>
+          <h3>${g.nom}</h3>
+          <div class="prix">${fmtPrix(g.prix)}</div>
+          <p style="font-size:.9rem;">${g.description}</p>
+          <a href="commande.html?produit=1" class="btn petit" style="margin-top:.9rem;">Commander</a>
+        </div>`).join("");
+    }
+    initialiserPage("motos.html");
+  </script>
+</body>
+</html>

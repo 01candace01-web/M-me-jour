@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nouvelles — ETS EBENEZER TRANS J.C</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="nouvelles.html">
+  <header class="site" id="entete"></header>
+
+  <div class="bandeau-page">
+    <h1>Dernières nouvelles</h1>
+    <div class="fil">Accueil » Nouvelles</div>
+  </div>
+
+  <section>
+    <div class="titre-section">
+      <h2>Les actualités de l'entreprise</h2>
+      <p>Suivez la vie de ETS EBENEZER TRANS J.C</p>
+    </div>
+    <div class="grille grille-3" id="grille-news"></div>
+  </section>
+
+  <div class="bandeau">
+    <h2>Une question sur nos services ?</h2>
+    <p>Écrivez-nous directement depuis la page Discussion.</p>
+    <a href="discussion.html" class="btn btn-jaune">💬 Nous écrire</a>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function init_nouvelles() {
+      const db = chargerDB();
+      document.getElementById("grille-news").innerHTML = db.actualites.map(n => `
+        <div class="carte carte-news">
+          <div class="visuel-news">${n.visuel}</div>
+          <div class="corps">
+            <span class="date-news">📅 ${n.date}</span>
+            <h3>${echapper(n.titre)}</h3>
+            <p>${echapper(n.texte)}</p>
+            <a href="discussion.html" class="lire-plus">En savoir plus →</a>
+          </div>
+        </div>`).join("");
+    }
+    initialiserPage("nouvelles.html");
+  </script>
+</body>
+</html>
