@@ -89,13 +89,68 @@ async function deconnecter() {
   window.location.href = "connexion.html";
 }
 
-/* ---------- Catalogues (motos, tricycles, GPS, voitures, actualités, vidéos) ---------- */
+/* ---------- Catalogues (motos, tricycles, GPS, voitures, actualités, vidéos) ----------
+   Contenu par défaut : affiché tel quel si la base n'est pas encore connectée.
+   Les mêmes données se trouvent dans database.sql (modifiables via phpMyAdmin). */
+const CATALOGUE_PAR_DEFAUT = {
+  motos: [
+    { id: 1, nom: "Moto EBENEZER City 125", prix: 950000, cylindree: "125 cc", visuel: "🏍️", description: "Parfaite pour la ville et la livraison, très économique." },
+    { id: 2, nom: "Moto EBENEZER Cargo 150", prix: 1250000, cylindree: "150 cc", visuel: "🛵", description: "Renforcée pour transporter des charges lourdes." },
+    { id: 3, nom: "Scooter EBENEZER Urban 110", prix: 780000, cylindree: "110 cc", visuel: "🛴", description: "Compact, automatique, idéal pour les débutants." }
+  ],
+  tricycles: [
+    { id: 1, nom: "Tricycle EBENEZER Passager 200cc", prix: 1250000, visuel: "🛺", description: "Transport de personnes : 4 places à l'arrière, bâche et rideaux inclus, très économique." },
+    { id: 2, nom: "Tricycle EBENEZER Cargo 200cc", prix: 1450000, visuel: "🛺", description: "Benne renforcée pour marchandises et colis, suspension adaptée aux routes difficiles." },
+    { id: 3, nom: "Tricycle EBENEZER Compact 150cc", prix: 1050000, visuel: "🛺", description: "Compact et maniable en ville, faible consommation, idéal pour débuter dans le transport." }
+  ],
+  gps: [
+    { id: 1, nom: "Traceur GPS EBENEZER Mini", prix: 45000, visuel: "📍", description: "Suivi en temps réel sur téléphone, alerte de déplacement." },
+    { id: 2, nom: "Traceur GPS Pro + Batterie", prix: 75000, visuel: "🛰️", description: "Batterie de secours intégrée, coupe-moteur à distance." },
+    { id: 3, nom: "GPS Navigation Auto 7 pouces", prix: 60000, visuel: "🗺️", description: "Écran tactile 7\", cartes hors ligne incluses." }
+  ],
+  voitures: [
+    { id: 1, nom: "Toyota Corolla", prixJour: 25000, visuel: "🚗", description: "Berline confortable, climatisation, 5 places." },
+    { id: 2, nom: "Hyundai Tucson", prixJour: 45000, visuel: "🚙", description: "SUV spacieux, idéal familles et longues distances." },
+    { id: 3, nom: "Toyota Hilux", prixJour: 60000, visuel: "🛻", description: "Pick-up robuste pour chantiers et transport de matériel." },
+    { id: 4, nom: "Mercedes Sprinter", prixJour: 90000, visuel: "🚐", description: "Minibus 15 places, parfait pour les groupes et événements." }
+  ],
+  voituresParcs: [
+    { id: 1, nom: "Toyota Corolla 2015", prix: 4500000, parc: "Parc Auto Fidjrossè", km: "98 000 km", visuel: "🚗", description: "Essence, boîte manuelle, climatisation, entretien à jour, documents complets." },
+    { id: 2, nom: "Toyota RAV4 2014", prix: 6500000, parc: "Parc Auto Fidjrossè", km: "120 000 km", visuel: "🚙", description: "SUV 4x2, très propre, pneus neufs, prêt à rouler." },
+    { id: 3, nom: "Hyundai Accent 2016", prix: 3900000, parc: "Parc Sainte Rita", km: "85 000 km", visuel: "🚘", description: "Faible consommation, idéal taxi ou usage familial." },
+    { id: 4, nom: "Mercedes C200 2013", prix: 7500000, parc: "Parc Auto de Godomey", km: "135 000 km", visuel: "🚜", description: "Finition cuir, siège électrique, moteur impeccable." },
+    { id: 5, nom: "Toyota Hilux 2012", prix: 8500000, parc: "Parc Auto de Godomey", km: "150 000 km", visuel: "🛻", description: "Pick-up 4x4 renforcé, parfait pour chantiers et transport." },
+    { id: 6, nom: "Lexus RX 350 2011", prix: 9500000, parc: "Parc Sainte Rita", km: "160 000 km", visuel: "🚗", description: "SUV de luxe, intérieur cuir, toit ouvrant, très entretenu." }
+  ],
+  actualites: [
+    { id: 1, titre: "EBENEZER TRANS lance sa boutique en ligne", date: "2026-01-05", visuel: "🛍️", texte: "Désormais, les vendeurs partenaires publient leurs produits sur notre plateforme et les clients se font livrer à domicile. Rejoignez l'aventure !" },
+    { id: 2, titre: "Nouvelle gamme de motos EBENEZER disponibles", date: "2025-12-20", visuel: "🏍️", texte: "Trois modèles robustes et économiques arrivent au siège : City 125, Cargo 150 et Urban 110. Essayez avant d'acheter, garantie 6 mois." },
+    { id: 3, titre: "Livraison express désormais à moins de 2 heures", date: "2025-12-02", visuel: "⚡", texte: "Grâce à notre équipe de livreurs identifiés et équipés de traceurs GPS, vos colis arrivent en moins de 2 heures en ville." },
+    { id: 4, titre: "Location de voitures : flotte élargie", date: "2025-11-15", visuel: "🚗", texte: "Berlines, SUV, pick-up et minibus : notre flotte s'agrandit pour répondre à tous vos besoins, avec ou sans chauffeur." }
+  ],
+  promosVideos: [
+    { id: 1, titre: "Notre équipe de livraison en action", youtube: "aqz-KE-bpKQ", fichier: null, description: "Vidéo de démonstration — remplacez-la par une vidéo de vos livraisons." },
+    { id: 2, titre: "Présentation de nos motos et traceurs GPS", youtube: "R6MlUcmOul8", fichier: null, description: "Vidéo de démonstration — remplacez-la par la vôtre." },
+    { id: 3, titre: "Bienvenue chez ETS EBENEZER TRANS J.C", youtube: "eRsGyueVLvQ", fichier: null, description: "Vidéo de démonstration — remplacez-la par la vôtre." }
+  ]
+};
+
 let _catalogue = null;
 async function chargerCatalogue() {
   if (_catalogue) return _catalogue;
-  const r = await apiGet(API.catalogue, { action: "tout" });
-  if (!r.ok) throw new Error(r.erreur);
-  _catalogue = r.donnees;
+  try {
+    const r = await apiGet(API.catalogue, { action: "tout" });
+    if (r.ok) {
+      const recus = r.donnees || {};
+      _catalogue = {};
+      /* Une section vide ou absente dans la base retombe sur le contenu par défaut */
+      for (const cle of Object.keys(CATALOGUE_PAR_DEFAUT)) {
+        _catalogue[cle] = (recus[cle] && recus[cle].length) ? recus[cle] : CATALOGUE_PAR_DEFAUT[cle];
+      }
+      return _catalogue;
+    }
+  } catch (e) { /* base indisponible */ }
+  _catalogue = CATALOGUE_PAR_DEFAUT;
   return _catalogue;
 }
 
