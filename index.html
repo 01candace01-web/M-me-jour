@@ -115,15 +115,41 @@
   <script>
     let slideActive = 0, minuteurSlide = null;
 
+    /* Diaporama affiché tel quel si la base n'est pas encore configurée :
+       les mêmes slides existent dans la table "diapositives" (diapositives.sql) */
+    const DIAPOS_PAR_DEFAUT = [
+      { image: "images/moto-1.jpg", surtitre: "Livraison express",
+        titre: "Vos colis livrés rapidement, partout en ville",
+        texte: "Moins de 2 heures en moyenne grâce à nos livreurs identifiés et équipés de traceurs GPS. Suivi de votre course en temps réel.",
+        bouton1_texte: "📦 Commander une livraison", bouton1_lien: "commande.html",
+        bouton2_texte: "En savoir plus", bouton2_lien: "a-propos.html" },
+      { image: "images/moto-4.jpg", surtitre: "Boutique en ligne",
+        titre: "Les produits de nos vendeurs partenaires, livrés chez vous",
+        texte: "Vous êtes vendeur ? Souscrivez un abonnement et publiez vos produits sur la boutique EBENEZER TRANS pour vendre davantage.",
+        bouton1_texte: "🛍️ Visiter la boutique", bouton1_lien: "boutique.html",
+        bouton2_texte: "Devenir vendeur", bouton2_lien: "boutique.html#abonnements" },
+      { image: "images/moto-3.jpg", surtitre: "Motos, Tricycles & Location",
+        titre: "Motos, tricycles, traceurs GPS et voitures de location",
+        texte: "Équipez-vous avec nos motos et tricycles EBENEZER, protégez vos véhicules avec nos GPS, ou louez une voiture pour vos déplacements et vos chantiers.",
+        bouton1_texte: "🏍️ Voir les motos", bouton1_lien: "motos.html",
+        bouton2_texte: "Louer une voiture", bouton2_lien: "location.html" },
+      { image: "images/moto-2.jpg", surtitre: "Motos EBENEZER",
+        titre: "La gamme de motos est disponible au siège",
+        texte: "City, Cargo et Scooter : robustes, économiques et garanties 6 mois. Passez au siège pour les voir et essayer celle qui vous convient.",
+        bouton1_texte: "🏍️ Découvrir la gamme", bouton1_lien: "motos.html",
+        bouton2_texte: "Demander un essai", bouton2_lien: "discussion.html" },
+    ];
+
     async function init_index() {
-      /* Diaporama construit depuis la table "diapositives" de la base */
-      const catalogue = await chargerCatalogue();
-      let diapos = catalogue.diapositives || [];
-      if (!diapos.length) {
-        diapos = [{ image: "images/moto-1.jpg", surtitre: "EBENEZER TRANS",
-                    titre: "Livraison, boutique, motos et location",
-                    texte: "", bouton1_texte: "", bouton1_lien: "", bouton2_texte: "", bouton2_lien: "" }];
-      }
+      /* Diaporama depuis la table "diapositives" ; repli sur les slides
+         par défaut si la base est indisponible ou la table absente */
+      let diapos = DIAPOS_PAR_DEFAUT;
+      let actualites = [];
+      try {
+        const catalogue = await chargerCatalogue();
+        if (catalogue.diapositives && catalogue.diapositives.length) diapos = catalogue.diapositives;
+        actualites = catalogue.actualites || [];
+      } catch (e) { /* base indisponible : on garde les slides par défaut */ }
       const slider = document.getElementById("slider");
       slider.innerHTML = diapos.map((d, i) => `
         <div class="slide ${i === 0 ? "actif" : ""}" style="background-image:url('${d.image}');">
@@ -153,7 +179,7 @@
       afficherChiffresAnimes("grille-chiffres", CHIFFRES_CLES);
 
       /* Nouvelles (3 dernières) */
-      document.getElementById("grille-news").innerHTML = catalogue.actualites.slice(0, 3).map(n => `
+      document.getElementById("grille-news").innerHTML = actualites.slice(0, 3).map(n => `
         <div class="carte carte-news">
           <div class="visuel-news">${n.visuel}</div>
           <div class="corps">
