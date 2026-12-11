@@ -7,8 +7,8 @@
    - Lien du compte Facebook du propriétaire (à envoyer)
    - Lien du compte TikTok
 ------------------------------------------------- */
-const LIEN_FACEBOOK = "https://www.facebook.com/ebenezetrans"; // ← à remplacer par le lien du propriétaire
-const LIEN_TIKTOK   = "https://www.tiktok.com/@ebenezetrans";  // ← à remplacer
+const LIEN_FACEBOOK = "https://www.facebook.com/profile.php?id=61588155736175";
+const LIEN_TIKTOK   = "https://www.tiktok.com/@biosinatoko";
 
 /* ---------- Localisation de l'entreprise (Google Maps) ----------
    LIEN_MAPS : lien direct de l'établissement (bouton "Ouvrir dans Google Maps").
