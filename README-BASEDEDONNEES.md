@@ -48,8 +48,9 @@ et une API PHP, avec mots de passe hachés (bcrypt) et sessions PHP.
   Nouvelle inscription → `password_hash()` ; connexion → `password_verify()`.
 - **Fonctions asynchrones** : `utilisateurCourant()`, `connecter()`, `ajouterProduit()`,
   `creerCommande()`, etc. renvoient des promesses ; toutes les pages utilisent `await`.
-- **Catalogues servis par la base** : motos, tricycles, GPS, voitures, actualités et
-  vidéos proviennent des tables MySQL (modifiez-les dans phpMyAdmin, sans toucher au code).
+- **Catalogues servis par la base** : motos, tricycles, GPS, voitures, actualités,
+  vidéos et diaporama de l'accueil proviennent des tables MySQL (modifiez-les dans
+  phpMyAdmin, sans toucher au code).
 - **Sessions côté serveur** : la session est un cookie PHP (`$_SESSION`), plus de
   champ `session` dans le localStorage.
 - **Sécurité** : requêtes préparées (injection SQL impossible), contrôle des rôles
@@ -58,7 +59,24 @@ et une API PHP, avec mots de passe hachés (bcrypt) et sessions PHP.
 - **Règles métier conservées** : essai gratuit 30 jours limité à 3 produits,
   seuil de stock faible à 5, message automatique au client à l'assignation d'un livreur.
 
-## 5. Tester rapidement
+## 5. Changer les photos de l'accueil vous-même
+
+Le diaporama de la page d'accueil est piloté par la table **`diapositives`**.
+Dans phpMyAdmin → table `diapositives` :
+
+- **image** : chemin de la photo (ex : `images/moto-1.jpg`) — déposez vos nouvelles
+  photos dans le dossier `images/` du site (via le gestionnaire de fichiers de
+  votre hébergeur) puis indiquez leur nom ici.
+- **surtitre / titre / texte** : les textes affichés sur la slide.
+- **bouton1_texte / bouton1_lien** et **bouton2…** : les boutons d'action.
+- **ordre** : ordre d'affichage (1, 2, 3…).
+- **actif** : mettez 0 pour masquer une slide sans la supprimer.
+
+Les bandeaux des pages internes (`.hero` et `.bandeau-page`) utilisent les photos
+`images/moto-1.jpg` et `images/moto-3.jpg` : remplacez simplement ces fichiers
+(en gardant le même nom) pour changer leur arrière-plan.
+
+## 6. Tester rapidement
 
 - `php/produits.php?action=lister` → liste JSON des produits validés.
 - Connexion : `POST php/auth.php?action=connexion` avec `{"email":"...","motDePasse":"..."}`.

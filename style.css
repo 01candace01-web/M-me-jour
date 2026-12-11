@@ -76,7 +76,7 @@ nav.liens a.actif { background: var(--orange); color: #fff; }
 /* ---------- Bannière ---------- */
 .hero {
   background: linear-gradient(rgba(8,26,48,.82), rgba(8,26,48,.82)),
-    url("https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=60") center/cover;
+    url("images/moto-1.jpg") center/cover;
   color: #fff; text-align: center; padding: 5.5rem 1.2rem 6rem;
 }
 .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); margin-bottom: 1rem; }
@@ -332,7 +332,7 @@ nav.liens a.actif { background: transparent; color: var(--jaune); border-bottom:
 /* ---------- Bandeau titre de page ---------- */
 .bandeau-page {
   background: linear-gradient(100deg, rgba(8,26,48,.9), rgba(8,26,48,.65)),
-    url("https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=60") center/cover;
+    url("images/moto-3.jpg") center/cover;
   color: #fff; padding: 3.4rem 1.2rem; text-align: center;
 }
 .bandeau-page h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); }

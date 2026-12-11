@@ -10,56 +10,7 @@
   <header class="site" id="entete"></header>
 
   <!-- ===== Slider style COMUBA ===== -->
-  <div class="slider" id="slider">
-    <div class="slide actif" style="background-image:url('images/moto-1.jpg');">
-      <div class="texte">
-        <span class="surtitre">Livraison express</span>
-        <h1>Vos colis livrés rapidement, partout en ville</h1>
-        <p>Moins de 2 heures en moyenne grâce à nos livreurs identifiés et équipés de traceurs GPS. Suivi de votre course en temps réel.</p>
-        <div class="actions">
-          <a href="commande.html" class="btn btn-jaune">📦 Commander une livraison</a>
-          <a href="a-propos.html" class="btn btn-transparent">En savoir plus</a>
-        </div>
-      </div>
-    </div>
-    <div class="slide" style="background-image:url('images/moto-4.jpg');">
-      <div class="texte">
-        <span class="surtitre">Boutique en ligne</span>
-        <h2>Les produits de nos vendeurs partenaires, livrés chez vous</h2>
-        <p>Vous êtes vendeur ? Souscrivez un abonnement et publiez vos produits sur la boutique EBENEZER TRANS pour vendre davantage.</p>
-        <div class="actions">
-          <a href="boutique.html" class="btn btn-jaune">🛍️ Visiter la boutique</a>
-          <a href="boutique.html#abonnements" class="btn btn-transparent">Devenir vendeur</a>
-        </div>
-      </div>
-    </div>
-    <div class="slide" style="background-image:url('images/moto-3.jpg');">
-      <div class="texte">
-        <span class="surtitre">Motos, Tricycles & Location</span>
-        <h2>Motos, tricycles, traceurs GPS et voitures de location</h2>
-        <p>Équipez-vous avec nos motos et tricycles EBENEZER, protégez vos véhicules avec nos GPS, ou louez une voiture pour vos déplacements et vos chantiers.</p>
-        <div class="actions">
-          <a href="motos.html" class="btn btn-jaune">🏍️ Voir les motos</a>
-          <a href="location.html" class="btn btn-transparent">Louer une voiture</a>
-        </div>
-      </div>
-    </div>
-    <div class="slide" style="background-image:url('images/moto-2.jpg');">
-      <div class="texte">
-        <span class="surtitre">Motos EBENEZER</span>
-        <h2>La gamme de motos est disponible au siège</h2>
-        <p>City, Cargo et Scooter : robustes, économiques et garanties 6 mois. Passez au siège pour les voir et essayer celle qui vous convient.</p>
-        <div class="actions">
-          <a href="motos.html" class="btn btn-jaune">🏍️ Découvrir la gamme</a>
-          <a href="discussion.html" class="btn btn-transparent">Demander un essai</a>
-        </div>
-      </div>
-    </div>
-    <div class="fleches-slider">
-      <button class="fleche gauche" onclick="bougerSlide(-1)" aria-label="Précédent">❮</button>
-      <button class="fleche droite" onclick="bougerSlide(1)" aria-label="Suivant">❯</button>
-    </div>
-    <div class="points-slider" id="points-slider"></div>
+  <div class="slider" id="slider"></div>
   </div>
 
   <!-- ===== Services ===== -->
@@ -165,7 +116,34 @@
     let slideActive = 0, minuteurSlide = null;
 
     async function init_index() {
-      /* Slider */
+      /* Diaporama construit depuis la table "diapositives" de la base */
+      const catalogue = await chargerCatalogue();
+      let diapos = catalogue.diapositives || [];
+      if (!diapos.length) {
+        diapos = [{ image: "images/moto-1.jpg", surtitre: "EBENEZER TRANS",
+                    titre: "Livraison, boutique, motos et location",
+                    texte: "", bouton1_texte: "", bouton1_lien: "", bouton2_texte: "", bouton2_lien: "" }];
+      }
+      const slider = document.getElementById("slider");
+      slider.innerHTML = diapos.map((d, i) => `
+        <div class="slide ${i === 0 ? "actif" : ""}" style="background-image:url('${d.image}');">
+          <div class="texte">
+            ${d.surtitre ? `<span class="surtitre">${echapper(d.surtitre)}</span>` : ""}
+            <h2>${echapper(d.titre)}</h2>
+            ${d.texte ? `<p>${echapper(d.texte)}</p>` : ""}
+            <div class="actions">
+              ${d.bouton1_texte ? `<a href="${d.bouton1_lien}" class="btn btn-jaune">${d.bouton1_texte}</a>` : ""}
+              ${d.bouton2_texte ? `<a href="${d.bouton2_lien}" class="btn btn-transparent">${d.bouton2_texte}</a>` : ""}
+            </div>
+          </div>
+        </div>`).join("") + `
+        <div class="fleches-slider">
+          <button class="fleche gauche" onclick="bougerSlide(-1)" aria-label="Précédent">❮</button>
+          <button class="fleche droite" onclick="bougerSlide(1)" aria-label="Suivant">❯</button>
+        </div>
+        <div class="points-slider" id="points-slider"></div>`;
+
+      /* Points du slider */
       const slides = document.querySelectorAll(".slide");
       document.getElementById("points-slider").innerHTML =
         slides.map((_, i) => `<button onclick="allerSlide(${i})" class="${i === 0 ? "actif" : ""}" aria-label="Slide ${i+1}"></button>`).join("");
@@ -173,8 +151,6 @@
 
       /* Chiffres clés (compteurs animés) */
       afficherChiffresAnimes("grille-chiffres", CHIFFRES_CLES);
-
-      const catalogue = await chargerCatalogue();
 
       /* Nouvelles (3 dernières) */
       document.getElementById("grille-news").innerHTML = catalogue.actualites.slice(0, 3).map(n => `

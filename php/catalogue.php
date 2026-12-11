@@ -34,4 +34,14 @@ $donnees['actualites'] = $stmt->fetchAll();
 $stmt = db()->query('SELECT id, titre, youtube, fichier, description FROM promos_videos ORDER BY id');
 $donnees['promosVideos'] = $stmt->fetchAll();
 
+/* Diapositives du diaporama de la page d'accueil */
+$stmt = db()->query(
+    'SELECT id, image, surtitre, titre, texte,
+            bouton1_texte, bouton1_lien, bouton2_texte, bouton2_lien
+     FROM diapositives
+     WHERE actif = 1
+     ORDER BY ordre, id'
+);
+$donnees['diapositives'] = $stmt->fetchAll();
+
 repondre(true, $donnees);
